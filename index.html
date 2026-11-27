@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>UniBridge</title>
+<title>UniBridge Walkthrough</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@400;500;600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap" rel="stylesheet">
@@ -120,6 +120,12 @@ button,input,select,textarea{font:inherit;color:inherit}
 .avatar{width:34px;height:34px;border-radius:50%;background:var(--accent);color:#fff;display:grid;place-items:center;font-weight:600;font-size:13px;flex:none;font-family:var(--display)}
 .avatar.sm{width:28px;height:28px;font-size:12px}
 .main{display:flex;flex-direction:column;min-width:0}
+.demobar{background:var(--warn-soft);color:var(--ink);border-block-end:1px solid var(--line);font-size:12.5px}
+.demobar .in{display:flex;align-items:center;gap:10px;padding:7px 24px;flex-wrap:wrap}
+.demobar .lbl{color:var(--warn);font-weight:500;display:flex;align-items:center;gap:6px}
+.vbtn{border:1px solid transparent;background:none;border-radius:999px;padding:3px 11px;cursor:pointer;font-size:12.5px;display:inline-flex;align-items:center;gap:6px}
+.vbtn[aria-pressed="true"]{background:var(--card);border-color:var(--line);font-weight:500}
+.vbtn .dot{width:6px;height:6px;border-radius:50%;background:var(--bad)}
 .header{display:flex;align-items:center;gap:12px;padding:14px 24px;background:var(--card);border-block-end:1px solid var(--line);position:sticky;top:0;z-index:30}
 .header h1{font-size:19px}
 .crumb{font-size:12px;color:var(--ink-soft)}
@@ -137,7 +143,7 @@ button,input,select,textarea{font:inherit;color:inherit}
   .app.open .sidebar{transform:none}
   .app.open .scrim{display:block;position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:35}
   .menubtn{display:grid}
-  .header{padding-inline:16px}
+  .header,.demobar .in{padding-inline:16px}
   .content{padding:16px}
 }
 @media (prefers-reduced-motion:reduce){.sidebar{transition:none}}
@@ -337,7 +343,6 @@ tr.click{cursor:pointer}
 .auth,.app{min-height:100vh}
 .toast,[dir="rtl"] .toast{left:50%;right:auto;inset-inline-start:auto;transform:translateX(-50%)}
 .chart{direction:ltr}
-td small,.acc small,.usercard small{unicode-bidi:plaintext}
 </style>
 </head>
 <body>
@@ -347,17 +352,10 @@ td small,.acc small,.usercard small{unicode-bidi:plaintext}
 "use strict";
 const T={
 /* chrome */
-switch_acc:["تبديل الحساب","Switch account"],unread_n:["غير مقروء","unread"],
-applied_badge:["تم التقديم","Applied"],res_n:["مشروع مطابق","matching projects"],view_apps:["عرض كل الطلبات","View all applications"],
-fill_profile:["أضف مهاراتك في ملفك ليُحسب توافقك مع المشاريع.","Add your skills to your profile so your match with projects can be computed."],
-f_msg:["رسالة التقديم (اختياري)","Application message (optional)"],f_msg_ph:["لماذا يناسبك هذا المشروع؟ ما خبرتك المرتبطة به؟","Why does this project suit you? What related experience do you have?"],
-c_msg:["رسالة التقديم","Application message"],need_tname:["أدخل اسم الفريق.","Enter the team name."],need_mates:["أضف عضوًا واحدًا على الأقل إلى الفريق.","Add at least one teammate."],
-sp_levels:["مستوى كل مهارة","Level of each skill"],sp_levels_s:["يظهر المستوى للمشرف مع طلبك.","The level is shown to the supervisor with your application."],
-lv_beg:["مبتدئ","Beginner"],lv_mid:["متوسط","Intermediate"],lv_adv:["متقدم","Advanced"],
-sp_acad:["الخلفية الأكاديمية","Academic background"],f_summary:["نبذة عن اهتماماتك وخبراتك","Summary of your interests and experience"],f_summary_ph:["مشاريع سابقة، مقررات، اهتمامات…","Previous projects, courses, interests…"],
-l_prof:["حدّث ملفه الشخصي","updated their profile"],att:["تم الإرفاق","Attached"],file_big:["حجم الملف أكبر من 10 ميغابايت.","The file is larger than 10 MB."],
-pass_short:["كلمة المرور يجب ألا تقل عن 8 أحرف.","The password must be at least 8 characters."],pass_ph:["8 أحرف على الأقل","At least 8 characters"],
 brand_sub:["منصة مشاريع التخرج الواقعية","Real-world graduation projects"],
+demo_lbl:["وضع العرض التجريبي — التبديل بين الأدوار:","Demo mode — switch role:"],
+demo_note:["بيانات وهمية · لا يوجد خادم ولا خدمة ذكاء اصطناعي حقيقية","Simulated data · no server and no real AI service"],
+reset:["إعادة البدء","Restart"],
 logout:["تسجيل الخروج","Log out"],
 search_ph:["ابحث في المنصة…","Search the platform…"],
 notif:["الإشعارات","Notifications"],
@@ -393,18 +391,19 @@ f_pass:["كلمة المرور","Password"],
 remember:["تذكّرني","Remember me"],
 forgot:["نسيت كلمة المرور؟","Forgot password?"],
 b_login:["تسجيل الدخول","Sign in"],
-quick_accs:["الدخول السريع","Quick sign-in"],
+demo_accs:["حسابات تجريبية","Demo accounts"],
 no_acc:["ليس لديك حساب؟","Don't have an account?"],
 b_signup:["أنشئ حسابًا","Create one"],
-bad_login:["لا يوجد حساب بهذا البريد الإلكتروني.","No account with that email address."],
+bad_login:["لا يوجد حساب بهذا البريد. اختر حسابًا تجريبيًا أو أنشئ حسابًا.","No account with that email. Pick a demo account or create one."],
 acc_off:["هذا الحساب معطَّل أو موقوف من مدير النظام.","This account is disabled or suspended by the System Administrator."],
+pass_note:["كلمة المرور لا تُفحص في هذا العرض؛ في النظام تُخزَّن مشفّرة (NFR-1).","The password is not checked in this demo; in the system it is stored hashed (NFR-1)."],
 fp_h:["استعادة كلمة المرور","Reset your password"],
 fp_s:["أدخل بريدك وسنرسل رابط إعادة التعيين.","Enter your email and we will send a reset link."],
 b_sendlink:["إرسال الرابط","Send link"],
-fp_done:["أُرسل رابط إعادة التعيين إلى بريدك الإلكتروني.","A reset link was sent to your email."],
+fp_done:["أُرسل رابط إعادة التعيين إلى بريدك (محاكاة).","A reset link was sent to your email (simulated)."],
 b_back_login:["العودة لتسجيل الدخول","Back to sign in"],
 su_h:["إنشاء حساب","Create an account"],
-su_s:["اختر نوع الحساب. حساب الجهة يُفعَّل بعد تحقق مدير النظام.","Choose the account type. An organization account is activated after the System Administrator verifies it."],
+su_s:["اختر نوع الحساب. حساب الجهة يُفعَّل بعد تحقق مدير النظام (FR-10).","Choose the account type. An organization account is activated after the System Administrator verifies it (FR-10)."],
 as_std:["طالب","Student"],
 as_std_s:["تصفّح المشاريع وتقدّم فرديًا أو ضمن فريق.","Browse projects and apply alone or as a team."],
 as_org:["جهة خارجية","Organization"],
@@ -481,18 +480,18 @@ b_newproj:["مقترح جديد","New proposal"],
 no_proj:["لا توجد مشاريع بعد","No projects yet"],
 no_proj_s:["قدّم أول مقترح لتظهر مشاريعك هنا.","Submit your first proposal and it will appear here."],
 o_h:["ملف الجهة والتحقق","Organization profile and verification"],
-o_s:["البيانات الرسمية والمستند الذي يراجعه مدير النظام.","The official data and document the System Administrator reviews."],
+o_s:["البيانات الرسمية والمستند الذي يراجعه مدير النظام (FR-1، FR-2).","The official data and document the System Administrator reviews (FR-1, FR-2)."],
 f_name:["اسم الجهة","Organization name"],f_type:["نوع الجهة","Organization type"],
 f_reg:["رقم السجل التجاري","Registration number"],f_mail:["البريد الرسمي","Official email"],
-f_rep:["اسم الممثل","Representative name"],f_repmail:["بريد الممثل","Representative email"],f_phone:["رقم التواصل","Phone"],f_pos:["المسمى الوظيفي","Position"],
+f_rep:["اسم الممثل","Representative name"],f_repmail:["بريد الممثل","Representative email"],f_phone:["رقم التواصل","Phone"],
 f_doc:["المستند الرسمي (PDF أو JPG أو PNG)","Official document (PDF, JPG or PNG)"],
 doc_add:["اضغط لإرفاق السجل التجاري","Click to attach the commercial registration"],
-doc_add_s:["PDF أو صورة · حتى 10 ميغابايت","PDF or image · up to 10 MB"],
+doc_add_s:["محاكاة رفع ملف — لا يُرفع شيء فعليًا","Simulated upload — nothing is actually uploaded"],
 doc_set:["السجل_التجاري.pdf","commercial_registration.pdf"],
 doc_set_s:["تم الإرفاق · 248 ك.ب","Attached · 248 KB"],
 t_org_type:[["شركة","مؤسسة حكومية","جمعية غير ربحية"],["Company","Government body","Non-profit"]],
 b_send_ver:["إرسال للتحقق","Send for verification"],
-need_doc:["المستند الرسمي إلزامي.","The official document is required."],
+need_doc:["المستند الرسمي إلزامي (FR-2).","The official document is required (FR-2)."],
 p_h:["تقديم مقترح مشروع","Submit a project proposal"],
 p_s:["صف التحدي بوضوح؛ سيحلله الذكاء الاصطناعي ثم يراجعه مشرف المراجعة.","Describe the challenge clearly; the AI will analyze it, then a Review Supervisor will review it."],
 f_title:["عنوان المشروع","Project title"],f_desc:["وصف المشكلة","Problem description"],
@@ -512,19 +511,10 @@ blocked:["الحساب غير موثّق، فلا يمكن تقديم مقترح
 too_long:["المدة تتجاوز الحد الأقصى في إعدادات المنصة: ","The duration exceeds the maximum in the platform settings: "],
 has_open:["لديك مقترح قيد المعالجة. تابعه من «مشاريعي».","You have a proposal in progress. Follow it from “My projects”."],
 fb_h:["ملاحظات مشرف المراجعة","Review Supervisor feedback"],
-off_data:["البيانات الرسمية","Official data"],
-off_note:["تغيير البيانات الرسمية أو المستند يتطلب إعادة التحقق من مدير النظام.","Changing the official data or the document requires the System Administrator to verify the account again."],
-contact_h:["بيانات التواصل","Contact details"],
-contact_s:["يمكنك تحديثها في أي وقت دون إعادة التحقق.","You can update these at any time without a new verification."],
-f_pdept:["القسم المفضّل (اختياري)","Preferred department (optional)"],
-auto_dept:["يقترحه الذكاء الاصطناعي","Let the AI suggest"],
-f_pskills:["المهارات المتوقعة (اختياري)","Expected skills (optional)"],
-f_pskills_s:["اضغط لاختيار ما تتوقعه؛ يقارنه المشرف باقتراح الذكاء الاصطناعي.","Click to pick what you expect; the supervisor compares it with the AI suggestion."],
-org_sug:["اقتراح الجهة","Organization's suggestion"],
 /* ai */
 ai_run:["يحلل الذكاء الاصطناعي المقترح…","The AI is analyzing the proposal…"],
 ai_h:["تحليل الذكاء الاصطناعي","AI analysis"],
-ai_cap:["مخرجات استشارية فقط — القرار النهائي لمشرف المراجعة.","Advisory output only — the final decision is the Review Supervisor's."],
+ai_cap:["مخرجات استشارية فقط — القرار النهائي لمشرف المراجعة (FR-14 إلى FR-17).","Advisory output only — the final decision is the Review Supervisor's (FR-14 to FR-17)."],
 ai_skills:["المهارات المطلوبة","Required skills"],ai_dept:["القسم المقترح","Suggested department"],
 ai_rel:["درجة الملاءمة","Relevance"],ai_diff:["الصعوبة","Difficulty"],
 ai_sum:["الملخص","Summary"],ai_con:["ملاحظات ونواقص","Concerns"],ai_sim:["مشاريع مشابهة","Similar projects"],
@@ -536,13 +526,13 @@ scr_off:["الفحص الآلي موقوف","Screening off"],
 s_rec:["مشاريع مقترحة لك","Recommended for you"],
 s_rec_s:["مرتبة حسب توافقها مع مهاراتك.","Ordered by how well they match your skills."],
 k_skills:["مهاراتي","My skills"],k_open:["مشاريع مفتوحة","Open projects"],k_myapps:["طلباتي","My applications"],k_best:["أعلى توافق","Best match"],
-browse_s:["ابحث وصفِّ حسب القسم والمهارة والصعوبة.","Search and filter by department, skill and difficulty."],
+browse_s:["ابحث وصفِّ حسب القسم والمهارة والصعوبة (FR-20، FR-21).","Search and filter by department, skill and difficulty (FR-20, FR-21)."],
 f_q:["ابحث بالعنوان أو الوصف","Search by title or description"],
 none_found:["لا توجد مشاريع مطابقة","No matching projects"],
 none_found_s:["جرّب إزالة بعض عوامل التصفية.","Try removing some filters."],
 open_badge:["مفتوح للتقديم","Open"],
 closed_badge:["للتصفح فقط","Browse only"],
-closed_note:["التقديم على هذا المشروع مغلق حاليًا.","Applications for this project are currently closed."],
+closed_note:["هذا المشروع من بيانات العرض التجريبي؛ التقديم متاح على المشروع الذي تقدّمه الجهة في هذه الجلسة.","This project is demo data; applying is available on the project the organization submits in this session."],
 b_apply_i:["تقديم فردي","Apply individually"],b_apply_t:["تقديم ضمن فريق","Apply as a team"],
 f_team:["اسم الفريق","Team name"],f_mates:["أعضاء الفريق (مفصولون بفاصلة)","Team members (comma-separated)"],
 b_send:["إرسال الطلب","Send application"],
@@ -563,11 +553,11 @@ c_members:["الأعضاء","Members"],
 at1:["إرسال الطلب","Submitted"],at2:["مراجعة المشرف","Supervisor review"],at3:["القرار","Decision"],
 b_edit_sk:["تعديل مهاراتي","Edit my skills"],
 my_status:["حالة طلبك","Your application"],
-myapps_s:["تابع كل طلب وقرار مشرف المراجعة.","Follow each application and the Review Supervisor's decision."],
+myapps_s:["تابع كل طلب وقرار مشرف المراجعة (FR-24).","Follow each application and the Review Supervisor's decision (FR-24)."],
 myapps_empty:["لم تقدّم على أي مشروع بعد","You have not applied yet"],
 myapps_empty_s:["تصفح المشاريع المنشورة وقدّم على ما يناسبك.","Browse the published projects and apply to what fits you."],
 b_browse:["تصفح المشاريع","Browse projects"],
-sp_s:["المهارات تُستعمل لحساب نسبة التوافق مع كل مشروع.","Your skills are used to compute the match with each project."],
+sp_s:["المهارات تُستعمل لحساب نسبة التوافق مع كل مشروع (FR-19، FR-22).","Your skills are used to compute the match with each project (FR-19, FR-22)."],
 sp_info:["البيانات الأساسية","Basic information"],
 sp_skills:["المهارات","Skills"],
 sp_pick:["اضغط على مهارة لإضافتها أو إزالتها.","Click a skill to add or remove it."],
@@ -578,19 +568,19 @@ queue_h:["قائمة المراجعة","Review queue"],
 queue_empty:["لا توجد مقترحات بانتظار المراجعة","No proposals waiting"],
 queue_empty_s:["ستظهر هنا المقترحات بعد أن تقدّمها الجهات ويحللها النظام.","Proposals appear here after organizations submit them and the system analyzes them."],
 b_open_review:["فتح المراجعة","Open review"],
-rv_s:["راجع المقترح مع تحليل الذكاء الاصطناعي ثم سجّل القرار.","Review the proposal with its AI analysis, then record the decision."],
+rv_s:["راجع المقترح مع تحليل الذكاء الاصطناعي ثم سجّل القرار (FR-25، FR-26).","Review the proposal with its AI analysis, then record the decision (FR-25, FR-26)."],
 decision_h:["القرار","Decision"],
 f_fb:["الملاحظات للجهة","Feedback to the organization"],
 f_fb_ph:["مثال: المقترح واضح ومناسب لقسم نظم المعلومات.","e.g. The proposal is clear and fits Information Systems."],
 b_pub:["اعتماد ونشر","Approve and publish"],b_ret:["إعادة للتعديل","Return for revision"],b_rej:["رفض","Reject"],
-need_fb:["الملاحظات إلزامية عند الإعادة أو الرفض.","Feedback is required when returning or rejecting."],
+need_fb:["الملاحظات إلزامية عند الإعادة أو الرفض (FR-26).","Feedback is required when returning or rejecting (FR-26)."],
 decided:["سُجّل القرار.","Decision recorded."],
-apps_s:["مرتبة حسب توافق مهارات المتقدم مع متطلبات المشروع.","Ordered by how well the applicant's skills match the project."],
+apps_s:["مرتبة حسب توافق مهارات المتقدم مع متطلبات المشروع (FR-28، FR-29).","Ordered by how well the applicant's skills match the project (FR-28, FR-29)."],
 apps_empty:["لا توجد طلبات بعد","No applications yet"],
 apps_empty_s:["تظهر الطلبات بعد نشر المشروع وتقديم الطلاب عليه.","Applications appear after the project is published and students apply."],
 b_assign:["إسناد","Assign"],
-assigned_ok:["أُسند المشروع وأُشعر المتقدمون: ","Project assigned; applicants notified: "],
-pr_s:["سجّل نسبة الإنجاز والملاحظات للمشروع المُسنَد.","Record progress and feedback for the assigned project."],
+assigned_ok:["أُسند المشروع.","The project was assigned."],
+pr_s:["سجّل نسبة الإنجاز والملاحظات للمشروع المُسنَد (FR-31).","Record progress and feedback for the assigned project (FR-31)."],
 pr_empty:["لا يوجد مشروع مُسنَد","No assigned project"],
 pr_empty_s:["أسند مشروعًا من صفحة الطلبات أولًا.","Assign a project from the Applications page first."],
 f_pct:["نسبة الإنجاز (%)","Progress (%)"],f_work:["العمل المنجز","Work completed"],
@@ -603,36 +593,30 @@ ch_status:["المشاريع حسب الحالة","Projects by status"],
 ch_roles:["المستخدمون حسب الدور","Users by role"],
 recent_log:["أحدث إجراءات التدقيق","Latest audit entries"],
 b_all_log:["عرض السجل كاملًا","View the full log"],
-vf_s:["راجع البيانات والمستند ثم قرّر. الرفض والإيقاف يتطلبان سببًا.","Review the data and the document, then decide. Rejecting and suspending need a reason."],
+vf_s:["راجع البيانات والمستند ثم قرّر. الرفض والإيقاف يتطلبان سببًا (FR-11 إلى FR-13).","Review the data and the document, then decide. Rejecting and suspending need a reason (FR-11 to FR-13)."],
 c_org:["الجهة","Organization"],c_reg:["السجل","Registration"],c_sent:["تاريخ الإرسال","Sent"],
 b_doc:["عرض المستند","View document"],b_approve:["اعتماد","Approve"],b_reject:["رفض","Reject"],b_suspend:["إيقاف","Suspend"],b_reinstate:["إعادة التفعيل","Reinstate"],
 doc_h:["مستند التحقق","Verification document"],
 doc_t:["سجل تجاري","Commercial registration"],
 doc_valid:["ساري المفعول","Valid"],
 reason_h:["سبب القرار","Reason for the decision"],
-reason_s:["سيُرسل السبب إلى الجهة مع الإشعار.","The reason is sent to the organization with the notification."],
+reason_s:["سيُرسل السبب إلى الجهة مع الإشعار (FR-12).","The reason is sent to the organization with the notification (FR-12)."],
 need_reason:["السبب إلزامي.","The reason is required."],
-us_s:["أنشئ الحسابات وغيّر أدوارها أو عطّلها.","Create accounts, change their roles or disable them."],
-add_acc:["إضافة حساب","Add an account"],
-add_acc_s:["حسابات مشرفي المراجعة والمديرين يُنشئها مدير النظام؛ لا يوجد تسجيل ذاتي لها.","Review Supervisor and administrator accounts are created by the System Administrator; they cannot sign up themselves."],
-b_add_acc:["إنشاء الحساب","Create account"],
-l_newacc:["أنشأ حسابًا لمستخدم","created a user account"],
-l_contact:["حدّث بيانات التواصل","updated contact details"],
-v_notify:["ستُرسل النتيجة إلى الجهة كإشعار.","The result is sent to the organization as a notification."],
+us_s:["غيّر دور أي حساب أو عطّله (FR-32).","Change the role of any account or disable it (FR-32)."],
 b_disable:["تعطيل","Disable"],b_enable:["تفعيل","Enable"],
-dp_s:["المعايير كلمات مفتاحية يقرؤها محرك الذكاء الاصطناعي لاقتراح القسم.","The criteria are keywords the AI engine reads to suggest a department."],
+dp_s:["المعايير كلمات مفتاحية يقرؤها محرك الذكاء الاصطناعي لاقتراح القسم (FR-33).","The criteria are keywords the AI engine reads to suggest a department (FR-33)."],
 c_dept:["القسم","Department"],c_crit:["معايير الفرز","Screening criteria"],c_count:["المشاريع","Projects"],
 b_add_dept:["إضافة قسم","Add department"],b_del:["حذف","Delete"],
 nd_ar:["اسم القسم (عربي)","Department name (Arabic)"],nd_en:["اسم القسم (إنجليزي)","Department name (English)"],
 nd_crit:["الكلمات المفتاحية (مفصولة بفاصلة)","Keywords (comma-separated)"],
-st_s:["إعدادات قابلة للتعديل بدل تثبيتها في الشيفرة.","Configurable settings instead of values fixed in the code."],
+st_s:["إعدادات قابلة للتعديل بدل تثبيتها في الشيفرة (NFR-5).","Configurable settings instead of values fixed in the code (NFR-5)."],
 st_screen:["الفحص الآلي للمقترحات","Automated proposal screening"],
-st_screen_s:["مطابقة المقترح مع معايير الجامعة قبل المراجعة.","Check proposals against the university criteria before review."],
+st_screen_s:["مطابقة المقترح مع معايير الجامعة قبل المراجعة (FR-27).","Check proposals against the university criteria before review (FR-27)."],
 st_doc:["اشتراط المستند الرسمي","Require the official document"],
-st_doc_s:["لا يكتمل تسجيل الجهة بدونه.","An organization registration is not complete without it."],
+st_doc_s:["لا يكتمل تسجيل الجهة بدونه (FR-2).","An organization registration is not complete without it (FR-2)."],
 st_thr:["الحد الأدنى لدرجة الملاءمة","Minimum relevance score"],
 st_max:["أقصى مدة للمشروع (أسابيع)","Maximum project duration (weeks)"],
-lg_s:["كل إجراء مسجَّل بوقته ومنفّذه.","Every action is recorded with its time and actor."],
+lg_s:["كل إجراء مسجَّل بوقته ومنفّذه (FR-34، FR-35).","Every action is recorded with its time and actor (FR-34, FR-35)."],
 lg_filter:["تصفية حسب المنفّذ","Filter by actor"],
 nolog:["لا توجد إجراءات بعد.","No actions yet."],
 /* notifications */
@@ -753,7 +737,7 @@ function fresh(){return{
  lang:"ar", user:null, role:"org", page:{org:"home",std:"home",sup:"home",adm:"home"},
  auth:"login", signupRole:"org", detail:null, teamMode:"new", teamPick:"", reviewOpen:false, teamFor:null, bell:false, navOpen:false, modal:null, lgFilter:"",
  orgs:[
-  {id:"me",ar:"عيادة نجران التخصصية",en:"Najran Specialist Clinic",type:0,reg:"1010774392",mail:"info@najran-clinic.sa",rep:"سارة الحربي",repmail:"s.alharbi@najran-clinic.sa",phone:"0175420000",state:"none",reason:"",doc:false,date:""},
+  {id:"me",ar:"عيادة نجران التخصصية",en:"Najran Specialist Clinic",type:0,reg:"1010774392",mail:"info@najran-clinic.sa",rep:"",repmail:"",phone:"0175420000",state:"none",reason:"",doc:false,date:""},
   {id:"o2",ar:"شركة تقنيات نجران",en:"Najran Tech Co.",type:0,reg:"5950031287",mail:"hr@najrantech.sa",rep:"Khalid Al-Yami",repmail:"k.alyami@najrantech.sa",state:"verified",reason:"",doc:true,date:"2026-10-02"},
   {id:"o3",ar:"مجموعة الواحة التجارية",en:"Al-Waha Retail Group",type:0,reg:"1010652201",mail:"projects@alwaha.sa",rep:"Mona Al-Shahri",repmail:"m.shahri@alwaha.sa",state:"verified",reason:"",doc:true,date:"2026-10-09"},
   {id:"o4",ar:"تجمع نجران الصحي",en:"Najran Health Cluster",type:1,reg:"GOV-7781",mail:"it@nhc.gov.sa",rep:"Ali Al-Qahtani",repmail:"a.qahtani@nhc.gov.sa",state:"verified",reason:"",doc:true,date:"2026-10-21"}
@@ -771,23 +755,8 @@ function fresh(){return{
   {id:"net",ar:"الشبكات",en:"Networks",crit:"network, security, firewall, iot, sensor, شبكة, أمن, استشعار"}
  ],
  settings:{screen:true,reqDoc:true,thr:0.80,maxWeeks:16},
- project:null, history:[], progress:[], notifs:[], log:[],
- apps:[
-  {id:"x1",pid:"c1",sid:"u5",kind:"individual",ar:"فيصل آل منصور",en:"Faisal Al Mansour",members:[],skills:["web","db","api"],pct:67,date:"2026-11-21",status:"submitted",msg:{ar:"عملتُ على نظام حضور في مشروع سابق وأرغب في تطويره.",en:"I built an attendance system before and would like to extend it."}},
-  {id:"x2",pid:"c1",sid:null,kind:"team",ar:"فريق المطوّرين",en:"Dev Squad",members:[["فيصل آل منصور","Faisal Al Mansour"],["لمى الشهراني","Lama Al-Shahrani"],["عبدالله اليامي","Abdullah Al-Yami"]],skills:["web","db","mob"],pct:100,date:"2026-11-22",status:"submitted",msg:{ar:"فريق متكامل المهارات ولدينا خبرة في تطبيقات الجوال.",en:"A well-rounded team with mobile app experience."}},
-  {id:"x3",pid:"c2",sid:"u6",kind:"individual",ar:"ريم الدوسري",en:"Reem Al-Dosari",members:[],skills:["ui","data","api"],pct:50,date:"2026-11-23",status:"submitted",msg:{ar:"مهتمة بلوحات التحليل وتصميمها.",en:"Interested in analytics dashboards and their design."}},
-  {id:"x4",pid:"c3",sid:null,kind:"individual",ar:"سلمان العجمي",en:"Salman Al-Ajmi",members:[],skills:["sec"],pct:50,date:"2026-11-24",status:"submitted",msg:{ar:"دورات في أمن الشبكات وأرغب في التطبيق العملي.",en:"I took network security courses and want hands-on practice."}}
- ],
- profiles:{
-  u2:{skills:["web","db","ui"],levels:{web:"adv",db:"mid",ui:"mid"},num:"442100123",dept:"is",summary:{ar:"طالبة في المستوى الثامن، نفّذتُ مشروعين في تطوير الويب وتصميم قواعد البيانات.",en:"Eighth-level student; I completed two projects in web development and database design."}},
-  u5:{skills:["web","db","api"],levels:{web:"adv",db:"adv",api:"mid"},num:"442100871",dept:"is",summary:{ar:"أحب بناء الأنظمة الخلفية وربط الخدمات.",en:"I enjoy building back-end systems and integrating services."}},
-  u6:{skills:["ui","data","api"],levels:{ui:"adv",data:"mid",api:"mid"},num:"443200155",dept:"cs",summary:{ar:"مهتمة بتصميم التجربة وتحليل البيانات.",en:"Interested in user experience design and data analysis."}}
- },
- get student(){
-  const id=(this.ids&&this.ids.std)||"u2";
-  return this.profiles[id]||(this.profiles[id]={skills:[],levels:{},num:"",dept:"is",summary:{ar:"",en:""}});
- },
- cstat:{}, pfileInfo:null, apMsg:"", progPid:"", umenu:false,
+ project:null, history:[], apps:[], progress:[], notifs:[], log:[],
+ student:{skills:["web","db","ui"]},
  q:"",fdept:"",fskill:"",fdiff:""
 };}
 const L=()=>S.lang==="ar"?0:1;
@@ -814,7 +783,7 @@ function toast(msg){
  clearTimeout(toast._t); toast._t=setTimeout(()=>{b.innerHTML="";},2600);
 }
 
-/* ---------------- AI analysis (rule-based) ---------------- */
+/* ---------------- simulated AI ---------------- */
 function analyze(p){
  const text=(p.title+" "+p.desc+" "+p.goals+" "+p.deliv);
  const set=new Set();
@@ -849,19 +818,11 @@ function aiSummary(a){
 const matchPct=(mine,need)=>need.length?Math.round(need.filter(s=>mine.includes(s)).length/need.length*100):0;
 function studentIdentity(){
  if(S.user&&S.user.role==="std")return S.user;
- return S.users.find(x=>x.id===S.ids.std)||S.users.find(x=>x.role==="std");
+ return S.users.find(x=>x.role==="std");
 }
-const isMine=(a)=>!!a.sid&&a.sid===S.ids.std;
-const myApps=()=>S.apps.filter(isMine);
-const appsFor=(pid)=>S.apps.filter(a=>a.pid===pid);
-const myAppFor=(pid)=>S.apps.find(a=>isMine(a)&&a.pid===pid);
-const projById=(pid)=>allProjects().find(x=>x.id===pid);
-const memberTxt=(a)=>(a.members||[]).map(m=>Array.isArray(m)?m[L()]:m).join("، ");
-const msgTxt=(a)=>typeof a.msg==="string"?a.msg:(a.msg?a.msg[L()]:"");
-function setProjStatus(pid,st){if(pid==="own"){if(S.project)S.project.status=st;}else S.cstat[pid]=st;}
 function allProjects(){
  const list=CATALOG.map(c=>({id:c.id,title:loc(c),org:orgName(c.org),desc:S.lang==="ar"?c.dAr:c.dEn,dept:c.dept,skills:c.skills,
-  diff:c.diff,weeks:c.weeks,status:S.cstat[c.id]||c.status,date:c.date,own:false}));
+  diff:c.diff,weeks:c.weeks,status:c.status,date:c.date,own:false}));
  const p=S.project;
  if(p&&p.analysis)list.unshift({id:"own",title:p.title,org:loc(ME()),desc:p.desc,dept:p.analysis.dept,skills:p.analysis.skills,
   diff:p.analysis.diff,weeks:p.weeks,status:p.status,date:p.date,own:true});
@@ -927,12 +888,8 @@ function aiLoading(){
 function matchRow(p){return '<div class="matchrow"><span style="color:var(--ink-soft)">'+esc(t("match"))+'</span><div class="meter"><i style="width:'+p+'%"></i></div><b>'+p+'%</b></div>';}
 function dropBox(id,set,title,sub,setTitle,setSub){
  return '<div class="drop'+(set?" set":"")+'" data-act="'+id+'" role="button" tabindex="0">'+ic(set?"file":"upload")+
-  '<div><b style="display:block;font-weight:500;color:var(--ink)">'+esc(set?setTitle:title)+'</b><span>'+esc(set?setSub:sub)+'</span></div></div>'+
-  '<input type="file" data-file="'+id+'" accept=".pdf,.png,.jpg,.jpeg" hidden>';
+  '<div><b style="display:block;font-weight:500;color:var(--ink)">'+esc(set?setTitle:title)+'</b><span>'+esc(set?setSub:sub)+'</span></div></div>';
 }
-const fileInfo=(d)=>S.pfileInfo||(d&&d.files?{name:d.fileName||"",size:d.fileSize||""}:null);
-const attTxt=(f)=>t("att")+(f&&f.size?" · "+f.size:"");
-const fmtSize=(b)=>b>=1048576?(b/1048576).toFixed(1)+" MB":Math.max(1,Math.round(b/1024))+" KB";
 function noteList(role,limit){
  const list=S.notifs.filter(n=>n.role===role).slice(0,limit||50);
  if(!list.length)return empty("bell",t("nonotif"),"");
@@ -998,12 +955,13 @@ function accountsList(){
 function viewLogin(){
  return '<div class="formbox"><h2>'+esc(t("login_h"))+'</h2><p class="sub">'+esc(t("login_s"))+'</p>'+
   '<div class="field"><label for="li-mail">'+esc(t("f_email"))+'</label><div class="inputic">'+ic("mail")+'<input id="li-mail" type="email" autocomplete="username" placeholder="name@example.com"></div></div>'+
-  '<div class="field"><label for="li-pass">'+esc(t("f_pass"))+'</label><div class="inputic">'+ic("lock")+'<input id="li-pass" type="password" autocomplete="current-password"></div></div>'+
+  '<div class="field"><label for="li-pass">'+esc(t("f_pass"))+'</label><div class="inputic">'+ic("lock")+'<input id="li-pass" type="password" autocomplete="current-password" value="demo-pass"></div></div>'+
   '<div class="rowline"><label style="display:flex;gap:7px;align-items:center;cursor:pointer"><input type="checkbox" checked style="accent-color:var(--accent)">'+esc(t("remember"))+'</label>'+
   '<button type="button" class="linkbtn" data-act="auth" data-v="forgot">'+esc(t("forgot"))+'</button></div>'+
   '<div class="err" id="li-err"></div>'+
   '<button type="button" class="btn btn-primary btn-block" style="margin-block-start:14px;padding-block:10px" data-act="login">'+esc(t("b_login"))+'</button>'+
-  '<div class="sep">'+esc(t("quick_accs"))+'</div>'+accountsList()+
+  '<p class="hint">'+esc(t("pass_note"))+'</p>'+
+  '<div class="sep">'+esc(t("demo_accs"))+'</div>'+accountsList()+
   '<p class="sub" style="text-align:center;margin-block-start:20px">'+esc(t("no_acc"))+' <button type="button" class="linkbtn" data-act="auth" data-v="signup">'+esc(t("b_signup"))+'</button></p></div>';
 }
 function viewForgot(){
@@ -1031,7 +989,7 @@ function viewSignup(){
   '<div class="typecards">'+
    '<button type="button" class="typecard" data-act="sutype" data-v="org" aria-pressed="'+(r==="org")+'">'+ic("building")+'<span><b>'+esc(t("as_org"))+'</b><small>'+esc(t("as_org_s"))+'</small></span></button>'+
    '<button type="button" class="typecard" data-act="sutype" data-v="std" aria-pressed="'+(r==="std")+'">'+ic("grad")+'<span><b>'+esc(t("as_std"))+'</b><small>'+esc(t("as_std_s"))+'</small></span></button></div>'+
-  f+'<div class="field"><label for="su-pass">'+esc(t("f_pass"))+'</label><div class="inputic">'+ic("lock")+'<input id="su-pass" type="password" autocomplete="new-password" placeholder="'+esc(t("pass_ph"))+'"></div></div>'+
+  f+'<div class="field"><label for="su-pass">'+esc(t("f_pass"))+'</label><div class="inputic">'+ic("lock")+'<input id="su-pass" type="password" value="demo-pass"></div></div>'+
   '<label style="display:flex;gap:8px;align-items:center;margin-block-start:14px;font-size:13px;cursor:pointer"><input type="checkbox" id="su-agree" style="accent-color:var(--accent)">'+esc(t("agree"))+'</label>'+
   (r==="org"?'<div class="callout c-info" style="margin-block-start:14px">'+ic("info")+'<div><p style="margin:0">'+esc(t("org_next"))+'</p></div></div>':"")+
   '<div class="err" id="su-err"></div>'+
@@ -1040,7 +998,7 @@ function viewSignup(){
 }
 function viewAuth(){
  const body=S.auth==="signup"?viewSignup():S.auth==="forgot"?viewForgot():viewLogin();
- return '<div class="auth">'+brandPanel()+'<section class="formpanel"><div class="formtop"><span></span>'+langSeg()+'</div>'+body+'</section></div>';
+ return '<div class="auth">'+brandPanel()+'<section class="formpanel"><div class="formtop"><span class="pill p-warn">'+esc(t("demo_note"))+'</span>'+langSeg()+'</div>'+body+'</section></div>';
 }
 function drawBg(){
  const c=document.getElementById("bgcanvas"); if(!c)return;
@@ -1065,7 +1023,7 @@ const NAV={
 function navCount(role,id){
  if(id==="notifs")return unread(role);
  if(role==="sup"&&id==="review")return S.project&&S.project.status==="review"?1:0;
- if(role==="sup"&&id==="apps")return S.apps.filter(a=>a.status==="submitted"&&(projById(a.pid)||{}).status==="published").length;
+ if(role==="sup"&&id==="apps")return S.project&&S.project.status==="published"?S.apps.filter(a=>a.status==="submitted").length:0;
  if(role==="adm"&&id==="verify")return S.orgs.filter(o=>o.state==="pending").length;
  return 0;
 }
@@ -1085,6 +1043,9 @@ function shell(content){
   }).join("")+'</nav>').join("")+
   '<div class="usercard"><span class="avatar">'+esc(initial(loc(u)))+'</span><div style="min-width:0"><b>'+esc(loc(u))+'</b><small>'+esc(t(roleKey(role)))+'</small></div>'+
   '<button type="button" data-act="logout" title="'+esc(t("logout"))+'" aria-label="'+esc(t("logout"))+'">'+ic("logout","flip")+'</button></div></aside>';
+ const demo='<div class="demobar"><div class="in"><span class="lbl">'+ic("info")+esc(t("demo_lbl"))+'</span>'+
+  ["org","adm","sup","std"].map(r=>'<button type="button" class="vbtn" data-act="asrole" data-v="'+r+'" aria-pressed="'+(role===r)+'">'+(unread(r)&&role!==r?'<span class="dot"></span>':"")+esc(t(roleKey(r)))+'</button>').join("")+
+  '<button type="button" class="vbtn" data-act="reset" style="margin-inline-start:auto">'+esc(t("reset"))+'</button></div></div>';
  const n=unread(role);
  const head='<header class="header"><button type="button" class="iconbtn menubtn" data-act="menu" aria-label="'+esc(t("menu"))+'">'+ic("menu")+'</button>'+
   '<div><div class="crumb">UniBridge / '+esc(t(roleKey(role)))+'</div><h1>'+esc(pageTitle())+'</h1></div>'+
@@ -1093,15 +1054,8 @@ function shell(content){
   '<div class="hwrap"><button type="button" class="iconbtn" data-act="bell" aria-label="'+esc(t("notif"))+'" aria-expanded="'+S.bell+'">'+ic("bell")+(n?'<span class="count">'+n+'</span>':"")+'</button>'+
   (S.bell?'<div class="dd"><div class="ddh"><b>'+esc(t("notif"))+'</b><button type="button" class="linkbtn" data-act="readall">'+esc(t("mark_read"))+'</button></div><div class="ddlist">'+noteList(role,6)+'</div>'+
    '<div style="padding:10px 14px;border-block-start:1px solid var(--line);text-align:center"><button type="button" class="linkbtn" data-act="nav" data-v="notifs">'+esc(t("view_all"))+'</button></div></div>':"")+
-  '</div>'+accountMenu(role,u)+'</div></header>';
- return '<div class="app'+(S.navOpen?" open":"")+'">'+side+'<div class="scrim" data-act="menu"></div><div class="main">'+head+'<main class="content">'+content+'</main></div></div>'+(S.modal?S.modal():"");
-}
-function accountMenu(role,u){
- const others=["org","adm","sup","std"].map(r=>{const id=identityFor(r);return{r,id,n:unread(r)};});
- return '<div class="hwrap"><button type="button" class="avatar" style="border:0;cursor:pointer" data-act="umenu" aria-label="'+esc(t("switch_acc"))+'" aria-expanded="'+S.umenu+'">'+esc(initial(loc(u)))+'</button>'+
-  (S.umenu?'<div class="dd" style="width:300px"><div class="ddh"><b>'+esc(t("switch_acc"))+'</b></div><div class="ddlist">'+
-   others.map(o=>'<button type="button" class="nrow" style="width:100%;text-align:start;border:0;background:'+(o.r===role?"var(--accent-soft)":"none")+';cursor:pointer;font:inherit;color:inherit" data-act="asrole" data-v="'+o.r+'"><div class="nic">'+ic(o.r==="org"?"building":o.r==="std"?"grad":o.r==="sup"?"clip":"shield")+'</div><div><span><b style="font-weight:500">'+esc(loc(o.id))+'</b></span><small>'+esc(t(roleKey(o.r)))+(o.n&&o.r!==role?' · '+o.n+' '+esc(t("unread_n")):"")+'</small></div></button>').join("")+'</div>'+
-   '<div style="padding:10px 14px;border-block-start:1px solid var(--line);text-align:center"><button type="button" class="linkbtn" data-act="logout">'+esc(t("logout"))+'</button></div></div>':"")+'</div>';
+  '</div><span class="avatar" title="'+esc(loc(u))+'">'+esc(initial(loc(u)))+'</span></div></header>';
+ return '<div class="app'+(S.navOpen?" open":"")+'">'+side+'<div class="scrim" data-act="menu"></div><div class="main">'+demo+head+'<main class="content">'+content+'</main></div></div>'+(S.modal?S.modal():"");
 }
 function pageNotifs(){
  return pageHead(t("pg_notifs"),"",'<button type="button" class="btn" data-act="readall">'+ic("check")+esc(t("mark_read"))+'</button>')+
@@ -1118,12 +1072,12 @@ function orgBanner(){
  return "";
 }
 function orgHome(){
- const o=ME(),p=S.project,last=S.progress.find(g=>g.pid==="own");
+ const o=ME(),p=S.project,last=S.progress[0];
  const n=S.history.length+(p?1:0);
  let out=pageHead(t("hello")+loc(o),t(roleKey("org")),o.state==="verified"&&(!p||["returned","rejected"].includes(p.status))?'<button type="button" class="btn btn-primary" data-act="nav" data-v="new">'+ic("plus")+esc(t("b_newproj"))+'</button>':"");
  out+='<div class="stack">'+orgBanner()+
   '<div class="kpis">'+kpi("shield",o.state==="verified"?"good":o.state==="pending"?"warn":o.state==="none"?"info":"bad",t({none:"st_none",pending:"st_pending",verified:"st_verified",rejected:"st_rejected",suspended:"st_suspended"}[o.state]),t("k_status"))+
-  kpi("folder","accent",n,t("k_projects"))+kpi("inbox","info",appsFor("own").length,t("k_recv"))+kpi("trend","good",last?last.pct+"%":"—",t("k_prog"))+'</div>';
+  kpi("folder","accent",n,t("k_projects"))+kpi("inbox","info",S.apps.length,t("k_recv"))+kpi("trend","good",last?last.pct+"%":"—",t("k_prog"))+'</div>';
  out+='<div class="cols"><div class="card"><div class="cardhead"><h3>'+esc(t("cur_proj"))+'</h3>'+(p?projPill(p.status):"")+'</div>';
  if(p){
   out+='<h4 style="font-size:16px">'+esc(p.title)+'</h4><p class="sub" style="margin-block-end:10px">'+esc(p.desc)+'</p>'+tracker(p.status)+
@@ -1147,25 +1101,20 @@ function orgProjects(){
 function orgDetail(){
  const p=S.project;
  if(!p){S.page.org="projects";return orgProjects();}
- const win=S.apps.find(a=>a.pid==="own"&&a.status==="selected");
+ const win=S.apps.find(a=>a.status==="selected");
  let out=pageHead(p.title,t("by")+": "+loc(ME()),'<button type="button" class="btn" data-act="nav" data-v="projects">'+ic("chev","flip back")+esc(t("b_back"))+'</button>');
  out+='<div class="stack"><div class="card">'+tracker(p.status)+'</div><div class="cols"><div class="stack"><div class="card"><dl class="kv">'+
   '<dt>'+esc(t("f_desc"))+'</dt><dd>'+esc(p.desc)+'</dd><dt>'+esc(t("f_goals"))+'</dt><dd>'+esc(p.goals||"—")+'</dd>'+
   '<dt>'+esc(t("f_deliv"))+'</dt><dd>'+esc(p.deliv||"—")+'</dd><dt>'+esc(t("f_weeks"))+'</dt><dd class="num">'+esc(p.weeks)+'</dd>'+
-  orgSuggest(p)+'<dt>'+esc(t("c_date"))+'</dt><dd class="num">'+esc(fmtDate(p.date))+'</dd>'+(win?'<dt>'+esc(t("assignee"))+'</dt><dd>'+esc(loc(win))+'</dd>':"")+'</dl>'+
+  '<dt>'+esc(t("c_date"))+'</dt><dd class="num">'+esc(fmtDate(p.date))+'</dd>'+(win?'<dt>'+esc(t("assignee"))+'</dt><dd>'+esc(loc(win))+'</dd>':"")+'</dl>'+
   (p.feedback?'<div class="note" style="margin-block-start:14px"><b>'+esc(t("fb_h"))+':</b> '+esc(p.feedback)+'</div>':"")+'</div>'+
   (p.analysis?aiBlock(p.analysis):aiLoading())+'</div>'+
   '<div class="card"><h3 style="margin-block-end:8px">'+esc(t("hist"))+'</h3>'+progressTimeline()+'</div></div></div>';
  return out;
 }
-function orgSuggest(p){
- if(!p.pdept&&!(p.pskills||[]).length)return "";
- return '<dt>'+esc(t("org_sug"))+'</dt><dd>'+(p.pdept?esc(dept(p.pdept)):"")+((p.pskills||[]).length?'<div class="tags" style="margin-block-start:4px">'+p.pskills.map(x=>'<span class="tag">'+esc(skill(x))+'</span>').join("")+'</div>':"")+'</dd>';
-}
-function progressTimeline(pid){
- const list=S.progress.filter(g=>g.pid===(pid||"own"));
- if(!list.length)return '<p class="sub">—</p>';
- return '<ul class="timeline">'+list.map(g=>'<li><span class="dot">'+ic("trend")+'</span><div style="flex:1;min-width:0"><b class="num">'+g.pct+'%</b><small class="num">'+esc(g.time)+'</small>'+
+function progressTimeline(){
+ if(!S.progress.length)return '<p class="sub">—</p>';
+ return '<ul class="timeline">'+S.progress.map(g=>'<li><span class="dot">'+ic("trend")+'</span><div style="flex:1;min-width:0"><b class="num">'+g.pct+'%</b><small class="num">'+esc(g.time)+'</small>'+
   '<div class="meter" style="margin-block:6px"><i style="width:'+g.pct+'%"></i></div><p>'+esc(g.work)+'</p>'+(g.fb?'<div class="note" style="margin-block-start:6px">'+esc(g.fb)+'</div>':"")+'</div></li>').join("")+'</ul>';
 }
 function orgNew(){
@@ -1173,7 +1122,6 @@ function orgNew(){
  let out=pageHead(t("p_h"),t("p_s"));
  if(o.state!=="verified")return out+'<div class="stack">'+orgBanner()+'<div class="card">'+empty("lock",t("blocked"),"")+'</div></div>';
  if(p&&!["returned","rejected"].includes(p.status))return out+'<div class="card">'+empty("clock",t("has_open"),"",'<button type="button" class="btn" data-act="odetail">'+ic("eye")+esc(t("b_view"))+'</button>')+'</div>';
- if(p&&p.status==="returned"&&!S.pskills)S.pskills=[...(p.pskills||[])];
  const d=(p&&p.status==="returned")?p:{title:S.lang==="ar"?"نظام حجز مواعيد لعيادة":"Appointment booking system for a clinic",
   desc:S.lang==="ar"?"تدير العيادة المواعيد عبر الهاتف، وترغب في أن يحجز المرضى عبر الإنترنت وأن تصلهم رسائل تذكير قبل الموعد، مع لوحة تعرض جدول كل طبيب.":"The clinic manages appointments by phone and wants patients to book online and receive reminder messages before the appointment, with a dashboard showing each doctor's schedule.",
   goals:S.lang==="ar"?"حجز إلكتروني، رسائل تذكير، لوحة إدارة":"Online booking, SMS reminders, admin dashboard",
@@ -1184,10 +1132,8 @@ function orgNew(){
   '<div class="field"><label for="p-desc">'+esc(t("f_desc"))+' *</label><textarea id="p-desc" rows="4">'+esc(d.desc)+'</textarea></div>'+
   '<div class="row2"><div class="field"><label for="p-goals">'+esc(t("f_goals"))+'</label><input id="p-goals" value="'+esc(d.goals)+'"></div>'+
   '<div class="field"><label for="p-deliv">'+esc(t("f_deliv"))+'</label><input id="p-deliv" value="'+esc(d.deliv)+'"></div></div>'+
-  '<div class="row2"><div class="field"><label for="p-weeks">'+esc(t("f_weeks"))+'</label><input id="p-weeks" type="number" min="4" max="40" class="num" value="'+esc(d.weeks)+'"></div>'+
-  '<div class="field"><label for="p-dept">'+esc(t("f_pdept"))+'</label><select id="p-dept"><option value="">'+esc(t("auto_dept"))+'</option>'+S.depts.map(x=>'<option value="'+x.id+'"'+(d.pdept===x.id?" selected":"")+'>'+esc(loc(x))+'</option>').join("")+'</select></div></div>'+
-  '<div class="field"><label>'+esc(t("f_pskills"))+'</label><div class="tags" id="p-skills">'+SKILLS.map(x=>'<span class="tag pick'+((S.pskills||[]).includes(x.id)?" sel":"")+'" data-act="pskill" data-v="'+x.id+'" role="button" tabindex="0">'+esc(loc(x))+'</span>').join("")+'</div><span class="hint">'+esc(t("f_pskills_s"))+'</span></div>'+
-  '<div class="field"><label>'+esc(t("f_files"))+'</label>'+dropBox("pfile",!!fileInfo(d),t("file_add"),t("doc_add_s"),(fileInfo(d)||{}).name,attTxt(fileInfo(d)))+'</div>'+
+  '<div class="row2"><div class="field"><label for="p-weeks">'+esc(t("f_weeks"))+'</label><input id="p-weeks" type="number" min="4" max="40" class="num" value="'+esc(d.weeks)+'"></div><div></div></div>'+
+  '<div class="field"><label>'+esc(t("f_files"))+'</label>'+dropBox("pfile",!!d.files,t("file_add"),t("doc_add_s"),t("file_set"),t("doc_set_s"))+'</div>'+
   '<div class="err" id="p-err"></div><div class="actions"><button type="button" class="btn btn-primary" data-act="submitp">'+ic("send")+esc(p&&p.status==="returned"?t("b_resubmit"):t("b_submit"))+'</button></div></div>'+
   '<div class="card"><div class="aihead" style="display:flex;gap:9px;align-items:center;margin-block-end:10px">'+ic("spark")+'<h3>'+esc(t("tips_h"))+'</h3></div>'+
   '<ul class="timeline">'+["tip1","tip2","tip3","tip4"].map((k,i)=>'<li><span class="dot num" style="font-weight:600">'+(i+1)+'</span><p style="margin:5px 0 0;color:var(--ink)">'+esc(t(k))+'</p></li>').join("")+'</ul></div></div>';
@@ -1199,16 +1145,11 @@ function orgProfile(){
  const editable=o.state==="none"||o.state==="rejected";
  out+='<div class="stack">'+orgBanner();
  if(!editable){
-  out+='<div class="cols"><div class="card"><div class="cardhead"><h3>'+esc(t("off_data"))+'</h3>'+orgPill(o.state)+'</div><dl class="kv">'+
-   '<dt>'+esc(t("f_name"))+'</dt><dd>'+esc(loc(o))+'</dd><dt>'+esc(t("f_type"))+'</dt><dd>'+esc(T.t_org_type[L()][o.type])+'</dd><dt>'+esc(t("f_reg"))+'</dt><dd class="num">'+esc(o.reg)+'</dd>'+
-   '<dt>'+esc(t("f_mail"))+'</dt><dd>'+esc(o.mail)+'</dd><dt>'+esc(t("f_doc"))+'</dt><dd>'+ic("file")+' '+esc(o.docName||t("doc_set"))+'</dd>'+
-   '<dt>'+esc(t("c_sent"))+'</dt><dd class="num">'+esc(fmtDate(o.date))+'</dd></dl><p class="hint">'+esc(t("off_note"))+'</p></div>'+
-   '<div class="card"><h3>'+esc(t("contact_h"))+'</h3><p class="sub" style="margin-block-end:0">'+esc(t("contact_s"))+'</p>'+
-   '<div class="field"><label for="c-rep">'+esc(t("f_rep"))+'</label><input id="c-rep" value="'+esc(o.rep)+'"></div>'+
-   '<div class="field"><label for="c-pos">'+esc(t("f_pos"))+'</label><input id="c-pos" value="'+esc(o.pos||"")+'"></div>'+
-   '<div class="field"><label for="c-repmail">'+esc(t("f_repmail"))+'</label><input id="c-repmail" type="email" value="'+esc(o.repmail)+'"></div>'+
-   '<div class="field"><label for="c-phone">'+esc(t("f_phone"))+'</label><input id="c-phone" class="num" value="'+esc(o.phone)+'"></div>'+
-   '<div class="err" id="c-err"></div><div class="actions"><button type="button" class="btn btn-primary" data-act="savecontact">'+ic("check")+esc(t("b_save"))+'</button></div></div></div></div>';
+  out+='<div class="card"><div class="cardhead"><h3>'+esc(loc(o))+'</h3>'+orgPill(o.state)+'</div><dl class="kv">'+
+   '<dt>'+esc(t("f_type"))+'</dt><dd>'+esc(T.t_org_type[L()][o.type])+'</dd><dt>'+esc(t("f_reg"))+'</dt><dd class="num">'+esc(o.reg)+'</dd>'+
+   '<dt>'+esc(t("f_mail"))+'</dt><dd>'+esc(o.mail)+'</dd><dt>'+esc(t("f_phone"))+'</dt><dd class="num">'+esc(o.phone)+'</dd>'+
+   '<dt>'+esc(t("f_rep"))+'</dt><dd>'+esc(o.rep)+' · '+esc(o.repmail)+'</dd><dt>'+esc(t("f_doc"))+'</dt><dd>'+ic("file")+' '+esc(t("doc_set"))+'</dd>'+
+   '<dt>'+esc(t("c_sent"))+'</dt><dd class="num">'+esc(fmtDate(o.date))+'</dd></dl></div></div>';
   return out;
  }
  out+='<div class="card"><div class="cardhead"><h3>'+esc(t("o_h"))+'</h3>'+orgPill(o.state)+'</div>'+
@@ -1216,10 +1157,10 @@ function orgProfile(){
   '<div class="field"><label for="o-type">'+esc(t("f_type"))+'</label><select id="o-type">'+T.t_org_type[L()].map((x,i)=>'<option value="'+i+'"'+(o.type===i?" selected":"")+'>'+esc(x)+'</option>').join("")+'</select></div></div>'+
   '<div class="row2"><div class="field"><label for="o-reg">'+esc(t("f_reg"))+' *</label><input id="o-reg" class="num" value="'+esc(o.reg)+'"></div>'+
   '<div class="field"><label for="o-mail">'+esc(t("f_mail"))+' *</label><input id="o-mail" type="email" value="'+esc(o.mail)+'"></div></div>'+
-  '<div class="row2"><div class="field"><label for="o-rep">'+esc(t("f_rep"))+' *</label><input id="o-rep" value="'+esc(o.rep)+'"></div>'+
-  '<div class="field"><label for="o-repmail">'+esc(t("f_repmail"))+'</label><input id="o-repmail" type="email" value="'+esc(o.repmail)+'" placeholder="name@company.sa"></div></div>'+
-  '<div class="row2"><div class="field"><label for="o-pos">'+esc(t("f_pos"))+'</label><input id="o-pos" value="'+esc(o.pos||"")+'"></div><div class="field"><label for="o-phone">'+esc(t("f_phone"))+'</label><input id="o-phone" class="num" value="'+esc(o.phone)+'"></div></div>'+
-  '<div class="field"><label>'+esc(t("f_doc"))+(S.settings.reqDoc?" *":"")+'</label>'+dropBox("odoc",o.doc,t("doc_add"),t("doc_add_s"),o.docName||t("doc_set"),attTxt({size:o.docSize}))+'</div>'+
+  '<div class="row2"><div class="field"><label for="o-rep">'+esc(t("f_rep"))+' *</label><input id="o-rep" value="'+esc(o.rep||(S.lang==="ar"?"سارة الحربي":"Sarah Al-Harbi"))+'"></div>'+
+  '<div class="field"><label for="o-repmail">'+esc(t("f_repmail"))+'</label><input id="o-repmail" type="email" value="'+esc(o.repmail||"s.alharbi@najran-clinic.sa")+'"></div></div>'+
+  '<div class="row2"><div class="field"><label for="o-phone">'+esc(t("f_phone"))+'</label><input id="o-phone" class="num" value="'+esc(o.phone)+'"></div><div></div></div>'+
+  '<div class="field"><label>'+esc(t("f_doc"))+(S.settings.reqDoc?" *":"")+'</label>'+dropBox("odoc",o.doc,t("doc_add"),t("doc_add_s"),t("doc_set"),t("doc_set_s"))+'</div>'+
   '<div class="err" id="o-err"></div><div class="actions"><button type="button" class="btn btn-primary" data-act="sendver">'+ic("send")+esc(t("b_send_ver"))+'</button></div></div></div>';
  return out;
 }
@@ -1241,8 +1182,8 @@ function compatBlock(need){
    :'<p class="ok" style="margin:0">'+esc(t("miss_none"))+'</p>')+'</div>';
 }
 function projCard(r){
- const pct=matchPct(S.student.skills,r.skills), ap=myAppFor(r.id);
- return '<div class="pcard"><div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start"><h4>'+esc(r.title)+'</h4>'+(ap?pill("p-info",t("applied_badge")):pill("p-good",t("open_badge")))+'</div>'+
+ const pct=matchPct(S.student.skills,r.skills);
+ return '<div class="pcard"><div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start"><h4>'+esc(r.title)+'</h4>'+(r.own?pill("p-good",t("open_badge")):pill("p-mute",t("closed_badge")))+'</div>'+
   '<div class="meta"><span>'+ic("building")+esc(r.org)+'</span><span>'+ic("layers")+esc(dept(r.dept))+'</span><span>'+ic("cal")+'<span class="num">'+r.weeks+'</span> '+esc(t("wk"))+'</span><span>'+ic("target")+esc(diffTxt(r.diff))+'</span></div>'+
   '<p>'+esc(r.desc)+'</p><div class="tags">'+r.skills.map(s=>'<span class="tag'+(S.student.skills.includes(s)?" sel":"")+'">'+esc(skill(s))+'</span>').join("")+'</div>'+
   '<div class="foot"><div style="flex:1">'+matchRow(pct)+'</div><button type="button" class="btn btn-sm" data-act="sdetail" data-v="'+r.id+'">'+esc(t("b_view"))+'</button></div></div>';
@@ -1251,15 +1192,13 @@ function stdHome(){
  const me=studentIdentity(), open=openProjects();
  const ranked=[...open].sort((a,b)=>matchPct(S.student.skills,b.skills)-matchPct(S.student.skills,a.skills));
  const best=ranked.length?matchPct(S.student.skills,ranked[0].skills):0;
- const mine=myApps();
+ const mine=S.apps.filter(a=>a.id==="me");
  let out=pageHead(t("hello")+loc(me),t(roleKey("std")),'<button type="button" class="btn btn-primary" data-act="nav" data-v="browse">'+ic("search")+esc(t("b_browse"))+'</button>');
  out+='<div class="stack"><div class="kpis">'+kpi("grad","accent",S.student.skills.length,t("k_skills"))+kpi("folder","info",open.length,t("k_open"))+
   kpi("inbox","warn",mine.length,t("k_myapps"))+kpi("target","good",best+"%",t("k_best"))+'</div>';
- if(!S.student.skills.length)out+='<div class="callout c-info">'+ic("info")+'<div><p style="margin:0">'+esc(t("fill_profile"))+' <button type="button" class="linkbtn" data-act="nav" data-v="profile">'+esc(t("b_edit_sk"))+'</button></p></div></div>';
  if(mine.length){
-  out+='<div class="card"><div class="cardhead"><h3>'+esc(t("my_status"))+'</h3><button type="button" class="linkbtn" data-act="nav" data-v="apps">'+esc(t("view_apps"))+'</button></div>'+
-   mine.slice(0,2).map(a=>{const pr=projById(a.pid)||{title:"—",org:""};
-    return '<div style="margin-block-end:14px"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><p class="sub" style="margin:0"><b style="font-weight:500;color:var(--ink)">'+esc(pr.title)+'</b> · '+esc(pr.org)+'</p>'+appPill(a.status)+'</div>'+appTracker(a.status)+'</div>';}).join("")+'</div>';
+  const a=mine[0];
+  out+='<div class="card"><div class="cardhead"><h3>'+esc(t("my_status"))+'</h3>'+appPill(a.status)+'</div><p class="sub" style="margin:0 0 8px">'+esc(S.project.title)+' · '+esc(loc(ME()))+'</p>'+appTracker(a.status)+'</div>';
  }
  out+='<div><div class="pagehead" style="margin-block-end:12px"><div><h2 style="font-size:17px">'+esc(t("s_rec"))+'</h2><p>'+esc(t("s_rec_s"))+'</p></div></div><div class="pgrid">'+ranked.slice(0,3).map(projCard).join("")+'</div></div></div>';
  return out;
@@ -1271,92 +1210,67 @@ function stdBrowse(){
   '<div class="field" style="margin:0"><label for="fskill">'+esc(t("f_skill"))+'</label><select id="fskill" data-filter><option value="">'+esc(t("all"))+'</option>'+SKILLS.map(s=>'<option value="'+s.id+'"'+(S.fskill===s.id?" selected":"")+'>'+esc(loc(s))+'</option>').join("")+'</select></div>'+
   '<div class="field" style="margin:0"><label for="fdiff">'+esc(t("f_diff"))+'</label><select id="fdiff" data-filter><option value="">'+esc(t("all"))+'</option>'+["low","med","high"].map(d=>'<option value="'+d+'"'+(S.fdiff===d?" selected":"")+'>'+esc(diffTxt(d))+'</option>').join("")+'</select></div></div></div>';
  const q=S.q.trim().toLowerCase();
- const rows=openProjects().filter(r=>(!q||(r.title+" "+r.desc+" "+r.org).toLowerCase().includes(q))&&(!S.fdept||r.dept===S.fdept)&&(!S.fskill||r.skills.includes(S.fskill))&&(!S.fdiff||r.diff===S.fdiff))
-  .sort((a,b)=>matchPct(S.student.skills,b.skills)-matchPct(S.student.skills,a.skills));
- out+=rows.length?'<p class="hint" style="margin:0 0 10px"><span class="num">'+rows.length+'</span> '+esc(t("res_n"))+'</p><div class="pgrid">'+rows.map(projCard).join("")+'</div>':'<div class="card">'+empty("search",t("none_found"),t("none_found_s"))+'</div>';
+ const rows=openProjects().filter(r=>(!q||(r.title+" "+r.desc+" "+r.org).toLowerCase().includes(q))&&(!S.fdept||r.dept===S.fdept)&&(!S.fskill||r.skills.includes(S.fskill))&&(!S.fdiff||r.diff===S.fdiff));
+ out+=rows.length?'<div class="pgrid">'+rows.map(projCard).join("")+'</div>':'<div class="card">'+empty("search",t("none_found"),t("none_found_s"))+'</div>';
  return out;
 }
-function aiMini(r){
- return '<div class="ai"><div class="aihead">'+ic("spark")+'<h3>'+esc(t("ai_h"))+'</h3></div><p class="cap">'+esc(t("ai_cap"))+'</p>'+
-  '<div class="aigrid"><div class="aistat"><span>'+esc(t("ai_dept"))+'</span><b>'+esc(dept(r.dept))+'</b></div><div class="aistat"><span>'+esc(t("f_weeks"))+'</span><b class="num">'+r.weeks+'</b></div><div class="aistat"><span>'+esc(t("ai_diff"))+'</span><b>'+esc(diffTxt(r.diff))+'</b></div></div>'+
-  '<dl class="kv"><dt>'+esc(t("ai_sum"))+'</dt><dd>'+esc(aiSummary({diff:r.diff,dept:r.dept,skills:r.skills,weeks:r.weeks}))+'</dd><dt>'+esc(t("ai_skills"))+'</dt><dd><div class="tags">'+r.skills.map(s=>'<span class="tag sel">'+esc(skill(s))+'</span>').join("")+'</div></dd></dl></div>';
-}
-function teamPicker(r){
- const m=S.teamMode;
- let out='<div class="seg" style="width:100%;margin-block-end:4px"><button type="button" style="flex:1" data-act="tmode" data-v="new" aria-pressed="'+(m==="new")+'">'+esc(t("team_new"))+'</button>'+
-  '<button type="button" style="flex:1" data-act="tmode" data-v="join" aria-pressed="'+(m==="join")+'">'+esc(t("team_join"))+'</button></div>';
- if(m==="new"){
-  out+='<div class="field"><label for="tm-name">'+esc(t("f_team"))+'</label><input id="tm-name" placeholder="'+esc(S.lang==="ar"?"فريق الجسر":"Bridge Team")+'"></div>'+
-   '<div class="field"><label for="tm-mates">'+esc(t("f_mates"))+'</label><input id="tm-mates" placeholder="'+esc(S.lang==="ar"?"أمل، حسناء، هناء":"Amal, Hassna, Hana")+'"></div>';
- }else{
-  out+='<div class="hint" style="margin:12px 0 4px">'+esc(t("team_pick"))+'</div>'+TEAMS.map(tm=>{
-   const after=matchPct(teamSkills(tm),r.skills), sel=S.teamPick===tm.id;
-   return '<div class="item'+(sel?" on":"")+'" data-act="tpick" data-v="'+tm.id+'" role="button" tabindex="0" style="cursor:pointer;margin-block-start:8px;border:1px solid '+(sel?"var(--accent)":"var(--line)")+';border-radius:10px;padding:11px;background:'+(sel?"var(--accent-soft)":"var(--card)")+'">'+
-    '<div style="display:flex;justify-content:space-between;gap:8px"><b style="font-weight:500">'+esc(loc(tm))+'</b><span class="hint" style="margin:0"><span class="num">'+(tm.max-tm.members.length)+'</span> '+esc(t("seats"))+'</span></div>'+
-    '<div class="hint" style="margin:2px 0 6px">'+esc(tm.members.map(x=>x[L()]).join("، "))+'</div>'+
-    '<div class="tags" style="margin-block-end:8px">'+tm.skills.map(x=>'<span class="tag">'+esc(skill(x))+'</span>').join("")+'</div>'+
-    '<div class="matchrow"><span style="color:var(--ink-soft)">'+esc(t("team_after"))+'</span><div class="meter"><i style="width:'+after+'%"></i></div><b>'+after+'%</b></div></div>';
-  }).join("");
- }
- return out+'<p class="hint">'+esc(t("team_note"))+'</p>';
-}
 function stdDetail(){
- const r=projById(S.detail);
+ const r=allProjects().find(x=>x.id===S.detail);
  if(!r){S.page.std="browse";return stdBrowse();}
- const pct=matchPct(S.student.skills,r.skills), ap=myAppFor(r.id);
- let out=pageHead(r.title,r.org,'<button type="button" class="btn" data-act="nav" data-v="'+(S.from==="apps"?"apps":"browse")+'">'+ic("chev","flip back")+esc(t("b_back"))+'</button>');
+ const pct=matchPct(S.student.skills,r.skills);
+ const mine=r.own?S.apps.find(a=>a.id==="me"):null;
+ let out=pageHead(r.title,r.org,'<button type="button" class="btn" data-act="nav" data-v="browse">'+ic("chev","flip back")+esc(t("b_back"))+'</button>');
  out+='<div class="cols"><div class="stack"><div class="card"><dl class="kv"><dt>'+esc(t("by"))+'</dt><dd>'+esc(r.org)+'</dd><dt>'+esc(t("f_dept"))+'</dt><dd>'+esc(dept(r.dept))+'</dd>'+
   '<dt>'+esc(t("f_desc"))+'</dt><dd>'+esc(r.desc)+'</dd><dt>'+esc(t("f_diff"))+'</dt><dd>'+esc(diffTxt(r.diff))+'</dd><dt>'+esc(t("f_weeks"))+'</dt><dd class="num">'+r.weeks+'</dd>'+
   '<dt>'+esc(t("c_date"))+'</dt><dd class="num">'+esc(fmtDate(r.date))+'</dd></dl></div>'+
-  (r.own&&S.project.analysis?aiBlock(S.project.analysis):aiMini(r))+'</div>';
+  (r.own&&S.project.analysis?aiBlock(S.project.analysis):'<div class="card"><h3 style="margin-block-end:10px">'+esc(t("ai_skills"))+'</h3><div class="tags">'+r.skills.map(s=>'<span class="tag sel">'+esc(skill(s))+'</span>').join("")+'</div></div>')+'</div>';
  out+='<div class="card"><h3 style="margin-block-end:12px">'+esc(t("compat_h"))+'</h3><div style="font-family:var(--display);font-size:34px;font-weight:600" class="num">'+pct+'%</div><div class="meter" style="margin-block-start:8px"><i style="width:'+pct+'%"></i></div>'+
   compatBlock(r.skills)+'<div style="height:1px;background:var(--line);margin-block:16px"></div>';
- if(ap){
-  out+='<div class="cardhead"><b>'+esc(t("my_status"))+'</b>'+appPill(ap.status)+'</div>'+appTracker(ap.status)+
-   (ap.kind==="team"?'<p class="hint">'+esc(t("c_members"))+': '+esc(memberTxt(ap))+'</p>':"")+(msgTxt(ap)?'<div class="note" style="margin-block-start:10px">'+esc(msgTxt(ap))+'</div>':"")+
-   (ap.status==="selected"?'<h4 style="margin:16px 0 6px;font-size:14px">'+esc(t("hist"))+'</h4>'+progressTimeline(r.id):"");
- }else if(r.status!=="published"){
-  out+='<div class="callout c-info">'+ic("info")+'<div><p style="margin:0">'+esc(t("closed_note"))+'</p></div></div>';
- }else{
-  out+='<div class="field"><label for="ap-msg">'+esc(t("f_msg"))+'</label><textarea id="ap-msg" rows="3" placeholder="'+esc(t("f_msg_ph"))+'">'+esc(S.apMsg)+'</textarea></div>';
-  if(S.teamFor==="own"){
-   out+=teamPicker(r)+'<div class="err" id="ap-err"></div><div class="actions"><button type="button" class="btn btn-primary" data-act="applyteam">'+ic("send")+esc(t("b_send"))+'</button><button type="button" class="btn" data-act="teamcancel">'+esc(t("b_cancel"))+'</button></div>';
+ if(!r.own){out+='<div class="callout c-info">'+ic("info")+'<div><p style="margin:0">'+esc(t("closed_note"))+'</p></div></div>';}
+ else if(mine){out+='<div class="cardhead"><b>'+esc(t("my_status"))+'</b>'+appPill(mine.status)+'</div>'+appTracker(mine.status)+(mine.kind==="team"?'<p class="hint">'+esc(t("c_members"))+': '+esc((mine.members||[]).join("، "))+'</p>':"");}
+ else if(r.status!=="published"){out+=projPill(r.status);}
+ else if(S.teamFor==="own"){
+  const m=S.teamMode;
+  out+='<div class="seg" style="width:100%;margin-block-end:4px"><button type="button" style="flex:1" data-act="tmode" data-v="new" aria-pressed="'+(m==="new")+'">'+esc(t("team_new"))+'</button>'+
+   '<button type="button" style="flex:1" data-act="tmode" data-v="join" aria-pressed="'+(m==="join")+'">'+esc(t("team_join"))+'</button></div>';
+  if(m==="new"){
+   out+='<div class="field"><label for="tm-name">'+esc(t("f_team"))+'</label><input id="tm-name" value="'+esc(S.lang==="ar"?"فريق الجسر":"Bridge Team")+'"></div>'+
+    '<div class="field"><label for="tm-mates">'+esc(t("f_mates"))+'</label><input id="tm-mates" value="'+esc(S.lang==="ar"?"أمل، حسناء، هناء":"Amal, Hassna, Hana")+'"></div>';
   }else{
-   out+='<div class="err" id="ap-err"></div><div class="actions" style="flex-direction:column"><button type="button" class="btn btn-primary btn-block" data-act="apply">'+ic("send")+esc(t("b_apply_i"))+'</button>'+
-    '<button type="button" class="btn btn-block" data-act="teamform">'+ic("users")+esc(t("b_apply_t"))+'</button></div>';
+   out+='<div class="hint" style="margin:12px 0 4px">'+esc(t("team_pick"))+'</div>'+TEAMS.map(tm=>{
+    const after=matchPct(teamSkills(tm),r.skills), sel=S.teamPick===tm.id;
+    return '<div class="item'+(sel?" on":"")+'" data-act="tpick" data-v="'+tm.id+'" role="button" tabindex="0" style="cursor:pointer;margin-block-start:8px;border:1px solid '+(sel?"var(--accent)":"var(--line)")+';border-radius:10px;padding:11px;background:'+(sel?"var(--accent-soft)":"var(--card)")+'">'+
+     '<div style="display:flex;justify-content:space-between;gap:8px"><b style="font-weight:500">'+esc(loc(tm))+'</b><span class="hint" style="margin:0"><span class="num">'+(tm.max-tm.members.length)+'</span> '+esc(t("seats"))+'</span></div>'+
+     '<div class="hint" style="margin:2px 0 6px">'+esc(tm.members.map(x=>x[L()]).join("، "))+'</div>'+
+     '<div class="tags" style="margin-block-end:8px">'+tm.skills.map(x=>'<span class="tag">'+esc(skill(x))+'</span>').join("")+'</div>'+
+     '<div class="matchrow"><span style="color:var(--ink-soft)">'+esc(t("team_after"))+'</span><div class="meter"><i style="width:'+after+'%"></i></div><b>'+after+'%</b></div></div>';
+   }).join("");
   }
+  out+='<p class="hint">'+esc(t("team_note"))+'</p><div class="err" id="ap-err"></div>'+
+   '<div class="actions"><button type="button" class="btn btn-primary" data-act="applyteam">'+ic("send")+esc(t("b_send"))+'</button><button type="button" class="btn" data-act="teamcancel">'+esc(t("b_cancel"))+'</button></div>';
+ }else{
+  out+='<div class="err" id="ap-err"></div><div class="actions" style="flex-direction:column"><button type="button" class="btn btn-primary btn-block" data-act="apply">'+ic("send")+esc(t("b_apply_i"))+'</button>'+
+   '<button type="button" class="btn btn-block" data-act="teamform">'+ic("users")+esc(t("b_apply_t"))+'</button></div>';
  }
  return out+'</div></div>';
 }
 function stdApps(){
- const mine=myApps();
+ const mine=S.apps.filter(a=>a.id==="me");
  let out=pageHead(t("pg_myapps"),t("myapps_s"));
  if(!mine.length)return out+'<div class="card">'+empty("inbox",t("myapps_empty"),t("myapps_empty_s"),'<button type="button" class="btn btn-primary" data-act="nav" data-v="browse">'+ic("search")+esc(t("b_browse"))+'</button>')+'</div>';
- return out+'<div class="stack">'+mine.map(a=>{
-  const pr=projById(a.pid)||{title:"—",org:"",id:a.pid};
-  return '<div class="card"><div class="cardhead"><div><h3>'+esc(pr.title)+'</h3><p>'+esc(pr.org)+'</p></div>'+appPill(a.status)+'</div>'+
-   '<dl class="kv"><dt>'+esc(t("c_type"))+'</dt><dd>'+esc(t(a.kind==="team"?"team":"indiv"))+(a.kind==="team"?' · '+esc(loc(a)):"")+'</dd>'+
-   (a.kind==="team"&&(a.members||[]).length?'<dt>'+esc(t("c_members"))+'</dt><dd>'+esc(memberTxt(a))+'</dd>':"")+
-   '<dt>'+esc(t("c_date"))+'</dt><dd class="num">'+esc(fmtDate(a.date))+'</dd><dt>'+esc(t("match"))+'</dt><dd style="max-width:320px">'+matchRow(a.pct)+'</dd>'+
-   (msgTxt(a)?'<dt>'+esc(t("c_msg"))+'</dt><dd>'+esc(msgTxt(a))+'</dd>':"")+'</dl>'+appTracker(a.status)+
-   (a.status==="selected"?'<h4 style="margin:16px 0 6px;font-size:14px">'+esc(t("hist"))+'</h4>'+progressTimeline(a.pid):"")+
-   '<div class="actions"><button type="button" class="btn btn-sm" data-act="sdetail" data-v="'+a.pid+'" data-from="apps">'+ic("eye")+esc(t("b_view"))+'</button></div></div>';
- }).join("")+'</div>';
+ out+='<div class="card"><div class="tablewrap" style="margin-block-start:-18px"><table><thead><tr><th>'+esc(t("c_proj"))+'</th><th>'+esc(t("c_type"))+'</th><th>'+esc(t("match"))+'</th><th>'+esc(t("c_state"))+'</th></tr></thead><tbody>'+
+  mine.map(a=>'<tr class="click" data-act="sdetail" data-v="own"><td><span class="strong">'+esc(S.project.title)+'</span><small>'+esc(loc(ME()))+'</small></td><td>'+esc(t(a.kind==="team"?"team":"indiv"))+(a.kind==="team"?'<small>'+esc(loc(a))+'</small>':"")+'</td><td style="min-width:160px">'+matchRow(a.pct)+'</td><td>'+appPill(a.status)+'</td></tr>').join("")+
+  '</tbody></table></div></div>'+
+  '<div class="card" style="margin-block-start:16px"><h3 style="margin-block-end:6px">'+esc(t("my_status"))+'</h3>'+appTracker(mine[0].status)+'</div>';
+ if(mine.some(a=>a.status==="selected")&&S.progress.length)out+='<div class="card" style="margin-block-start:16px"><h3 style="margin-block-end:8px">'+esc(t("hist"))+'</h3>'+progressTimeline()+'</div>';
+ return out;
 }
 function stdProfile(){
- const me=studentIdentity(), p=S.student, sel=SKILLS.filter(s=>p.skills.includes(s.id));
- const lv=(id)=>p.levels[id]||"mid";
- return pageHead(t("pg_sprofile"),t("sp_s"))+'<div class="cols"><div class="stack"><div class="card"><h3 style="margin-block-end:4px">'+esc(t("sp_skills"))+'</h3><p class="sub" style="margin:0 0 14px">'+esc(t("sp_pick"))+'</p>'+
-  '<div class="tags">'+SKILLS.map(s=>'<span class="tag pick'+(p.skills.includes(s.id)?" sel":"")+'" data-act="skill" data-v="'+s.id+'" role="button" tabindex="0">'+(p.skills.includes(s.id)?"✓ ":"")+esc(loc(s))+'</span>').join("")+'</div></div>'+
-  '<div class="card"><h3 style="margin-block-end:4px">'+esc(t("sp_levels"))+'</h3><p class="sub" style="margin:0 0 12px">'+esc(t("sp_levels_s"))+'</p>'+
-  (sel.length?sel.map(s=>'<div style="display:flex;justify-content:space-between;align-items:center;gap:12px;padding-block:8px;border-block-end:1px solid var(--line)"><span>'+esc(loc(s))+'</span>'+
-   '<div class="field" style="margin:0;min-width:140px"><select data-slevel="'+s.id+'" aria-label="'+esc(loc(s))+'">'+["beg","mid","adv"].map(v=>'<option value="'+v+'"'+(lv(s.id)===v?" selected":"")+'>'+esc(t("lv_"+v))+'</option>').join("")+'</select></div></div>').join(""):'<p class="sub" style="margin:0">—</p>')+'</div></div>'+
+ const me=studentIdentity();
+ return pageHead(t("pg_sprofile"),t("sp_s"))+'<div class="cols"><div class="card"><h3 style="margin-block-end:4px">'+esc(t("sp_skills"))+'</h3><p class="sub" style="margin:0 0 14px">'+esc(t("sp_pick"))+'</p>'+
+  '<div class="tags">'+SKILLS.map(s=>'<span class="tag pick'+(S.student.skills.includes(s.id)?" sel":"")+'" data-act="skill" data-v="'+s.id+'" role="button" tabindex="0">'+(S.student.skills.includes(s.id)?"✓ ":"")+esc(loc(s))+'</span>').join("")+'</div></div>'+
   '<div class="card"><div style="display:flex;gap:12px;align-items:center;margin-block-end:14px"><span class="avatar" style="width:48px;height:48px;font-size:18px">'+esc(initial(loc(me)))+'</span><div><b style="font-family:var(--display);font-size:16px">'+esc(loc(me))+'</b><div class="sub" style="margin:0">'+esc(me.mail)+'</div></div></div>'+
-  '<h3 style="margin-block-end:10px">'+esc(t("sp_acad"))+'</h3>'+
-  '<div class="field"><label for="sp-num">'+esc(t("f_sid"))+'</label><input id="sp-num" class="num" value="'+esc(p.num)+'"></div>'+
-  '<div class="field"><label for="sp-dept">'+esc(t("f_dept2"))+'</label><select id="sp-dept">'+S.depts.map(d=>'<option value="'+d.id+'"'+(p.dept===d.id?" selected":"")+'>'+esc(loc(d))+'</option>').join("")+'</select></div>'+
-  '<div class="field"><label for="sp-sum">'+esc(t("f_summary"))+'</label><textarea id="sp-sum" rows="4" placeholder="'+esc(t("f_summary_ph"))+'">'+esc(p.summary[S.lang]||p.summary.ar||p.summary.en)+'</textarea></div>'+
-  '<div class="err" id="sp-err"></div><div class="actions"><button type="button" class="btn btn-primary" data-act="saveprof">'+ic("check")+esc(t("b_save"))+'</button></div></div></div>';
+  '<dl class="kv"><dt>'+esc(t("c_role"))+'</dt><dd>'+esc(t("r_std"))+'</dd><dt>'+esc(t("f_dept2"))+'</dt><dd>'+esc(dept(me.dept||"is"))+'</dd><dt>'+esc(t("k_skills"))+'</dt><dd class="num">'+S.student.skills.length+'</dd></dl></div></div>';
 }
 
 /* ---------------- supervisor ---------------- */
@@ -1364,7 +1278,7 @@ function supHome(){
  const p=S.project, me=S.user;
  const waiting=p&&p.status==="review"?1:0;
  const pub=allProjects().filter(x=>x.status==="published").length;
- const newApps=navCount("sup","apps");
+ const newApps=p&&p.status==="published"?S.apps.filter(a=>a.status==="submitted").length:0;
  const asg=allProjects().filter(x=>["assigned","progress"].includes(x.status)).length;
  let out=pageHead(t("hello")+loc(me),t(roleKey("sup")));
  out+='<div class="stack"><div class="kpis">'+kpi("clip","warn",waiting,t("k_wait"))+kpi("folder","good",pub,t("k_pub"))+kpi("inbox","info",newApps,t("k_apps"))+kpi("brief","accent",asg,t("k_asg"))+'</div>';
@@ -1389,7 +1303,7 @@ function supReview(){
  out+='<div class="cols"><div class="stack"><div class="card"><div class="cardhead"><h3>'+esc(t("pg_detail"))+'</h3>'+projPill(p.status)+'</div><dl class="kv">'+
   '<dt>'+esc(t("f_desc"))+'</dt><dd>'+esc(p.desc)+'</dd><dt>'+esc(t("f_goals"))+'</dt><dd>'+esc(p.goals||"—")+'</dd>'+
   '<dt>'+esc(t("f_deliv"))+'</dt><dd>'+esc(p.deliv||"—")+'</dd><dt>'+esc(t("f_weeks"))+'</dt><dd class="num">'+p.weeks+'</dd>'+
-  orgSuggest(p)+'<dt>'+esc(t("f_files"))+'</dt><dd>'+(p.files?ic("file")+" "+esc(p.fileName||t("file_set")):"—")+'</dd></dl></div>'+(p.analysis?aiBlock(p.analysis):"")+'</div>';
+  '<dt>'+esc(t("f_files"))+'</dt><dd>'+(p.files?ic("file")+" "+esc(t("file_set")):"—")+'</dd></dl></div>'+(p.analysis?aiBlock(p.analysis):"")+'</div>';
  out+='<div class="card"><h3 style="margin-block-end:4px">'+esc(t("decision_h"))+'</h3>';
  if(p.status==="review"){
   out+='<div class="field"><label for="s-fb">'+esc(t("f_fb"))+'</label><textarea id="s-fb" rows="5" placeholder="'+esc(t("f_fb_ph"))+'"></textarea></div><div class="err" id="s-err"></div>'+
@@ -1402,34 +1316,30 @@ function supReview(){
  return out+'</div></div>';
 }
 function supApps(){
+ const p=S.project;
  let out=pageHead(t("pg_apps"),t("apps_s"));
- const groups=allProjects().filter(p=>["published","assigned","progress"].includes(p.status)&&appsFor(p.id).length);
- if(!groups.length)return out+'<div class="card">'+empty("inbox",t("apps_empty"),t("apps_empty_s"))+'</div>';
- return out+'<div class="stack">'+groups.map(p=>{
-  const list=appsFor(p.id);
-  return '<div class="card"><div class="cardhead"><div><h3>'+esc(p.title)+'</h3><p>'+esc(p.org)+'</p></div>'+projPill(p.status)+'</div>'+
+ if(!p||!["published","assigned","progress"].includes(p.status)||!S.apps.length)return out+'<div class="card">'+empty("inbox",t("apps_empty"),t("apps_empty_s"))+'</div>';
+ out+='<div class="card"><div class="cardhead"><div><h3>'+esc(p.title)+'</h3><p>'+esc(loc(ME()))+'</p></div>'+projPill(p.status)+'</div>'+
   '<div class="tablewrap"><table><thead><tr><th>'+esc(t("c_applicant"))+'</th><th>'+esc(t("c_type"))+'</th><th>'+esc(t("sp_skills"))+'</th><th>'+esc(t("match"))+'</th><th>'+esc(t("c_state"))+'</th><th></th></tr></thead><tbody>'+
-  [...list].sort((a,b)=>b.pct-a.pct).map(a=>'<tr><td><div style="display:flex;gap:9px;align-items:center"><span class="avatar sm">'+esc(initial(loc(a)))+'</span><span><span class="strong">'+esc(loc(a))+'</span>'+(a.kind==="team"&&(a.members||[]).length?'<small>'+esc(memberTxt(a))+'</small>':"")+(msgTxt(a)?'<small style="white-space:normal;max-width:260px">'+esc(msgTxt(a))+'</small>':"")+'</span></div></td>'+
-   '<td>'+esc(t(a.kind==="team"?"team":"indiv"))+'</td><td><div class="tags">'+a.skills.map(s=>'<span class="tag'+(p.skills.includes(s)?" sel":"")+'">'+esc(skill(s))+'</span>').join("")+'</div></td>'+
+  [...S.apps].sort((a,b)=>b.pct-a.pct).map(a=>'<tr><td><div style="display:flex;gap:9px;align-items:center"><span class="avatar sm">'+esc(initial(loc(a)))+'</span><span class="strong">'+esc(loc(a))+'</span></div></td>'+
+   '<td>'+esc(t(a.kind==="team"?"team":"indiv"))+'</td><td><div class="tags">'+a.skills.map(s=>'<span class="tag'+(p.analysis.skills.includes(s)?" sel":"")+'">'+esc(skill(s))+'</span>').join("")+'</div></td>'+
    '<td style="min-width:150px">'+matchRow(a.pct)+'</td><td>'+appPill(a.status)+'</td>'+
    '<td>'+(p.status==="published"?'<button type="button" class="btn btn-sm btn-primary" data-act="assign" data-v="'+a.id+'">'+esc(t("b_assign"))+'</button>':"")+'</td></tr>').join("")+
-  '</tbody></table></div></div>';}).join("")+'</div>';
+  '</tbody></table></div></div>';
+ return out;
 }
-function assignedProjects(){return allProjects().filter(p=>["assigned","progress"].includes(p.status)&&S.apps.some(a=>a.pid===p.id&&a.status==="selected"));}
 function supProgress(){
- const list=assignedProjects();
+ const p=S.project;
  let out=pageHead(t("pg_prog"),t("pr_s"));
- if(!list.length)return out+'<div class="card">'+empty("trend",t("pr_empty"),t("pr_empty_s"))+'</div>';
- if(!list.some(x=>x.id===S.progPid))S.progPid=list[0].id;
- const p=list.find(x=>x.id===S.progPid), win=S.apps.find(a=>a.pid===p.id&&a.status==="selected"), last=S.progress.find(g=>g.pid===p.id);
- if(list.length>1)out+='<div class="seg" style="margin-block-end:14px">'+list.map(x=>'<button type="button" data-act="progpick" data-v="'+x.id+'" aria-pressed="'+(x.id===p.id)+'">'+esc(x.title)+'</button>').join("")+'</div>';
+ if(!p||!["assigned","progress"].includes(p.status))return out+'<div class="card">'+empty("trend",t("pr_empty"),t("pr_empty_s"))+'</div>';
+ const win=S.apps.find(a=>a.status==="selected"), last=S.progress[0];
  out+='<div class="cols"><div class="stack"><div class="card"><div class="cardhead"><div><h3>'+esc(p.title)+'</h3><p>'+esc(t("assignee"))+': '+esc(win?loc(win):"—")+'</p></div>'+projPill(p.status)+'</div>'+
   matchRow(last?last.pct:0).replace(esc(t("match")),esc(t("f_pct")))+'</div>'+
   '<div class="card"><h3>'+esc(t("b_prog"))+'</h3><div class="row2"><div class="field"><label for="g-pct">'+esc(t("f_pct"))+'</label><input id="g-pct" type="number" min="0" max="100" class="num" value="'+(last?Math.min(100,last.pct+20):25)+'"></div>'+
   '<div class="field"><label for="g-work">'+esc(t("f_work"))+'</label><input id="g-work" placeholder="'+esc(S.lang==="ar"?"تصميم قاعدة البيانات وواجهة الحجز":"Database design and booking screen")+'"></div></div>'+
   '<div class="field"><label for="g-fb">'+esc(t("f_fb"))+'</label><textarea id="g-fb" rows="3"></textarea></div>'+
   '<div class="actions"><button type="button" class="btn btn-primary" data-act="progress">'+ic("check")+esc(t("b_prog"))+'</button></div></div></div>'+
-  '<div class="card"><h3 style="margin-block-end:8px">'+esc(t("hist"))+'</h3>'+progressTimeline(p.id)+'</div></div>';
+  '<div class="card"><h3 style="margin-block-end:8px">'+esc(t("hist"))+'</h3>'+progressTimeline()+'</div></div>';
  return out;
 }
 
@@ -1472,8 +1382,8 @@ function verifyModal(id,mode){
  const o=S.orgs.find(x=>x.id===id);
  let body='<div class="cardhead"><h3>'+esc(loc(o))+'</h3>'+orgPill(o.state)+'</div><dl class="kv">'+
   '<dt>'+esc(t("f_type"))+'</dt><dd>'+esc(T.t_org_type[L()][o.type])+'</dd><dt>'+esc(t("f_reg"))+'</dt><dd class="num">'+esc(o.reg)+'</dd>'+
-  '<dt>'+esc(t("f_mail"))+'</dt><dd>'+esc(o.mail)+'</dd><dt>'+esc(t("f_rep"))+'</dt><dd>'+esc(o.rep)+(o.pos?' · '+esc(o.pos):"")+(o.repmail?' · '+esc(o.repmail):"")+'</dd></dl>'+
-  '<div class="docprev"><div class="dh"><span>'+ic("file")+' '+esc(o.docName||t("doc_set"))+'</span><span>'+esc(t("doc_h"))+'</span></div>'+
+  '<dt>'+esc(t("f_mail"))+'</dt><dd>'+esc(o.mail)+'</dd><dt>'+esc(t("f_rep"))+'</dt><dd>'+esc(o.rep)+(o.repmail?' · '+esc(o.repmail):"")+'</dd></dl>'+
+  '<div class="docprev"><div class="dh"><span>'+ic("file")+' '+esc(t("doc_set"))+'</span><span>'+esc(t("doc_h"))+'</span></div>'+
   '<div style="text-align:center"><b style="font-family:var(--display);font-size:16px">'+esc(t("doc_t"))+'</b><div class="num" style="font-size:20px;letter-spacing:.08em;margin-block:6px">'+esc(o.reg)+'</div>'+
   '<div>'+esc(loc(o))+'</div><div style="margin-block-start:8px">'+pill("p-good",t("doc_valid"))+'</div></div></div>';
  if(mode){
@@ -1495,12 +1405,7 @@ function admUsers(){
    (u.kind==="org"?esc(t("r_org")):'<select data-urole="'+u.id+'" aria-label="'+esc(t("c_role"))+'" style="border:1px solid var(--line);border-radius:8px;padding:5px 9px;background:var(--card)">'+["std","sup","adm"].map(r=>'<option value="'+r+'"'+(u.role===r?" selected":"")+'>'+esc(t(roleKey(r)))+'</option>').join("")+'</select>')+'</td>'+
    '<td>'+(u.kind==="org"?orgPill(u.ostate):(u.on?pill("p-good",t("active")):pill("p-mute",t("disabled"))))+'</td>'+
    '<td>'+(u.kind==="org"?'<button type="button" class="btn btn-sm" data-act="vopen" data-v="'+u.id+'">'+esc(t("b_view"))+'</button>':(u.id===S.user.id?"":'<button type="button" class="btn btn-sm'+(u.on?" btn-danger":"")+'" data-act="utog" data-v="'+u.id+'">'+esc(u.on?t("b_disable"):t("b_enable"))+'</button>'))+'</td></tr>').join("")+
-  '</tbody></table></div></div>'+
-  '<div class="card" style="margin-block-start:16px"><h3>'+esc(t("add_acc"))+'</h3><p class="sub" style="margin-block-end:0">'+esc(t("add_acc_s"))+'</p>'+
-  '<div class="row2"><div class="field"><label for="na-name">'+esc(t("c_name"))+'</label><input id="na-name" placeholder="'+esc(S.lang==="ar"?"د. سارة آل سالم":"Dr. Sara Al Salem")+'"></div>'+
-  '<div class="field"><label for="na-mail">'+esc(t("c_mail"))+'</label><input id="na-mail" type="email" placeholder="s.alsalem@nu.edu.sa"></div></div>'+
-  '<div class="row2"><div class="field"><label for="na-role">'+esc(t("c_role"))+'</label><select id="na-role">'+["sup","adm","std"].map(r=>'<option value="'+r+'">'+esc(t(roleKey(r)))+'</option>').join("")+'</select></div><div></div></div>'+
-  '<div class="err" id="na-err"></div><div class="actions"><button type="button" class="btn btn-primary" data-act="addacc">'+ic("plus")+esc(t("b_add_acc"))+'</button></div></div>';
+  '</tbody></table></div></div>';
 }
 function admDepts(){
  const ps=allProjects();
@@ -1554,10 +1459,10 @@ function go(role,page){S.role=role;S.page[role]=page;S.bell=false;S.navOpen=fals
 const ACT={
  lang:(el)=>{S.lang=el.dataset.v;render();},
  auth:(el)=>{S.auth=el.dataset.v;render();},
- fill:(el)=>{$("li-mail").value=el.dataset.v;$("li-pass").value="UniBridge#2026";$("li-err").textContent="";$("li-pass").focus();},
+ fill:(el)=>{$("li-mail").value=el.dataset.v;$("li-err").textContent="";$("li-mail").focus();},
  login:()=>{
   const m=$("li-mail").value.trim().toLowerCase();
-  if(!m||!$("li-pass").value){$("li-err").textContent=t("req");return;}
+  if(!m){$("li-err").textContent=t("req");return;}
   const o=ME();
   if(m===o.mail.toLowerCase()){
    if(o.state==="suspended"){$("li-err").textContent=t("acc_off");return;}
@@ -1576,36 +1481,34 @@ const ACT={
  signup:()=>{
   const name=$("su-name").value.trim(),mail=$("su-mail").value.trim();
   if(!name||!mail){$("su-err").textContent=t("req");return;}
-  if($("su-pass").value.length<8){$("su-err").textContent=t("pass_short");return;}
   if(!$("su-agree").checked){$("su-err").textContent=t("need_agree");return;}
   const lm=mail.toLowerCase();
   if(S.users.some(u=>u.mail.toLowerCase()===lm)||S.orgs.some(o=>o.mail.toLowerCase()===lm&&(o.id!=="me"||o.state!=="none"))){$("su-err").textContent=t("dup_mail");return;}
   if(S.signupRole==="std"){
    const u={id:"u"+Date.now(),role:"std",ar:name,en:name,mail,on:true,dept:$("su-dept").value};
-   S.users.push(u);S.ids.std=u.id;S.profiles[u.id]={skills:[],levels:{},num:$("su-sid").value.trim(),dept:u.dept,summary:{ar:"",en:""}};S.user=u;S.role="std";S.page.std="profile";
+   S.users.push(u);S.ids.std=u.id;S.user=u;S.role="std";S.page.std="profile";
    logit("r_std","l_acc",name);notify("adm","n_acc","","user");
   }else{
-   const o=ME();Object.assign(o,{ar:name,en:name,mail,type:Number($("su-type").value)||0,rep:$("su-rep").value.trim(),repmail:"",phone:"",reg:"",state:"none",doc:false,reason:""});
+   const o=ME();Object.assign(o,{ar:name,en:name,mail,type:Number($("su-type").value)||0,rep:$("su-rep").value.trim(),state:"none",doc:false,reason:""});
    S.user=identityFor("org");S.role="org";S.page.org="profile";
    logit("r_org","l_acc",name);notify("adm","n_acc","","user");
   }
   render();toast(S.lang==="ar"?"أُنشئ الحساب.":"Account created.");
  },
  nav:(el)=>go(S.role,el.dataset.v),
- asrole:(el)=>{const r=el.dataset.v;S.umenu=false;S.user=identityFor(r);S.reviewOpen=false;S.teamFor=null;go(r,S.page[r]==="detail"?"home":S.page[r]);},
+ asrole:(el)=>{const r=el.dataset.v;S.user=identityFor(r);S.reviewOpen=false;S.teamFor=null;go(r,S.page[r]==="detail"?"home":S.page[r]);},
  reset:()=>{const l=S.lang;S=fresh();S.lang=l;S.ids={std:"u2",sup:"u3",adm:"u4"};render();},
  logout:()=>{S.user=null;S.auth="login";S.bell=false;S.modal=null;render();},
  menu:()=>{S.navOpen=!S.navOpen;render();},
- umenu:()=>{S.umenu=!S.umenu;S.bell=false;render();},
- bell:()=>{S.bell=!S.bell;S.umenu=false;render();if(S.bell)S.notifs.forEach(n=>{if(n.role===S.role)n.read=true;});},
+ bell:()=>{S.bell=!S.bell;render();if(S.bell)S.notifs.forEach(n=>{if(n.role===S.role)n.read=true;});},
  readall:()=>{S.notifs.forEach(n=>{if(n.role===S.role)n.read=true;});render();},
  /* organization */
- odoc:(el)=>{el.nextElementSibling.click();},
- pfile:(el)=>{el.nextElementSibling.click();},
+ odoc:()=>{const o=ME();o.ar=$("o-name").value.trim()||o.ar;o.en=o.ar;o.reg=$("o-reg").value.trim();o.mail=$("o-mail").value.trim();o.rep=$("o-rep").value.trim();o.repmail=$("o-repmail").value.trim();o.phone=$("o-phone").value.trim();o.type=Number($("o-type").value);o.doc=!o.doc;render();},
+ pfile:(el)=>{el.classList.toggle("set");const on=el.classList.contains("set");el.innerHTML=ic(on?"file":"upload")+'<div><b style="display:block;font-weight:500;color:var(--ink)">'+esc(on?t("file_set"):t("file_add"))+'</b><span>'+esc(on?t("doc_set_s"):t("doc_add_s"))+'</span></div>';},
  sendver:()=>{
   const o=ME();
   o.ar=$("o-name").value.trim();o.en=o.ar;o.type=Number($("o-type").value);o.reg=$("o-reg").value.trim();o.mail=$("o-mail").value.trim();
-  o.rep=$("o-rep").value.trim();o.repmail=$("o-repmail").value.trim();o.phone=$("o-phone").value.trim();o.pos=$("o-pos").value.trim();
+  o.rep=$("o-rep").value.trim();o.repmail=$("o-repmail").value.trim();o.phone=$("o-phone").value.trim();
   if(!o.ar||!o.reg||!o.mail||!o.rep){$("o-err").textContent=t("req");return;}
   if(S.settings.reqDoc&&!o.doc){$("o-err").textContent=t("need_doc");return;}
   o.state="pending";o.reason="";o.date=today();S.user=identityFor("org");
@@ -1614,13 +1517,13 @@ const ACT={
  },
  submitp:()=>{
   const d={title:$("p-title").value.trim(),desc:$("p-desc").value.trim(),goals:$("p-goals").value.trim(),deliv:$("p-deliv").value.trim(),
-   weeks:Number($("p-weeks").value)||12,files:!!fileInfo(S.project&&S.project.status==="returned"?S.project:null),fileName:(fileInfo(S.project&&S.project.status==="returned"?S.project:null)||{}).name||"",fileSize:(fileInfo(S.project&&S.project.status==="returned"?S.project:null)||{}).size||"",pdept:$("p-dept").value,pskills:[...(S.pskills||[])]};
+   weeks:Number($("p-weeks").value)||12,files:document.querySelector('[data-act="pfile"]').classList.contains("set")};
   if(!d.title||!d.desc){$("p-err").textContent=t("req");return;}
   if(d.weeks>S.settings.maxWeeks){$("p-err").textContent=t("too_long")+S.settings.maxWeeks;return;}
   const old=S.project;
   if(old)S.history.unshift({title:old.title,date:old.date,status:old.status,weeks:old.weeks,dept:old.analysis?dept(old.analysis.dept):"—"});
   S.project=Object.assign({status:"submitted",feedback:"",analysis:null,date:today()},d);
-  S.apps=S.apps.filter(a=>a.pid!=="own");S.progress=S.progress.filter(g=>g.pid!=="own");S.pskills=null;S.pfileInfo=null;
+  S.apps=[];S.progress=[];
   logit("r_org","l_sub",d.title);
   go("org","detail");
   setTimeout(()=>{
@@ -1630,30 +1533,15 @@ const ACT={
   },1600);
  },
  odetail:()=>go("org","detail"),
- pskill:(el)=>{S.pskills=S.pskills||[];const i=S.pskills.indexOf(el.dataset.v);if(i<0)S.pskills.push(el.dataset.v);else S.pskills.splice(i,1);el.classList.toggle("sel");},
- savecontact:()=>{const o=ME();const r=$("c-rep").value.trim();if(!r){$("c-err").textContent=t("req");return;}o.rep=r;o.repmail=$("c-repmail").value.trim();o.phone=$("c-phone").value.trim();o.pos=$("c-pos").value.trim();logit("r_org","l_contact",loc(o));render();toast(t("saved"));},
- addacc:()=>{
-  const name=$("na-name").value.trim(),mail=$("na-mail").value.trim();
-  if(!name||!mail){$("na-err").textContent=t("req");return;}
-  if(S.users.some(u=>u.mail.toLowerCase()===mail.toLowerCase())||S.orgs.some(o=>o.mail.toLowerCase()===mail.toLowerCase())){$("na-err").textContent=t("dup_mail");return;}
-  const u={id:"u"+Date.now(),role:$("na-role").value,ar:name,en:name,mail,on:true};
-  S.users.push(u);logit("r_adm","l_newacc",name);render();toast(t("saved"));
- },
  /* student */
- sdetail:(el)=>{S.detail=el.dataset.v;S.from=el.dataset.from||"";S.teamFor=null;S.apMsg="";go("std","detail");},
+ sdetail:(el)=>{S.detail=el.dataset.v;S.teamFor=null;go("std","detail");},
  skill:(el)=>{
-  const id=el.dataset.v,p=S.student,i=p.skills.indexOf(id);
-  if(i<0){p.skills.push(id);p.levels[id]="mid";}else{p.skills.splice(i,1);delete p.levels[id];}
-  myApps().filter(a=>a.status==="submitted").forEach(a=>{const tm=a.kind==="team"?TEAMS.find(x=>loc(x)===loc(a)):null;a.skills=tm?teamSkills(tm):[...p.skills];a.pct=matchPct(a.skills,(projById(a.pid)||{skills:[]}).skills);});
+  const id=el.dataset.v,i=S.student.skills.indexOf(id);
+  if(i<0)S.student.skills.push(id);else S.student.skills.splice(i,1);
+  S.apps.filter(a=>a.id==="me"&&a.status==="submitted").forEach(a=>{const tm=a.kind==="team"?TEAMS.find(x=>loc(x)===loc(a)):null;a.skills=tm?teamSkills(tm):[...S.student.skills];a.pct=matchPct(a.skills,S.project.analysis.skills);});
   render();
  },
- saveprof:()=>{
-  const p=S.student,v=$("sp-sum").value.trim();
-  p.num=$("sp-num").value.trim();p.dept=$("sp-dept").value;p.summary={ar:v,en:v};
-  const u=studentIdentity();if(u)u.dept=p.dept;
-  logit("r_std","l_prof",loc(studentIdentity()));render();toast(t("saved"));
- },
- apply:()=>{if(!S.student.skills.length){$("ap-err").textContent=t("need_skill");return;}addApp(S.detail,"individual");},
+ apply:()=>{if(!S.student.skills.length){$("ap-err").textContent=t("need_skill");return;}addApp("individual");},
  teamform:()=>{S.teamFor="own";S.teamMode="new";S.teamPick="";render();},
  tmode:(el)=>{S.teamMode=el.dataset.v;render();},
  tpick:(el)=>{S.teamPick=el.dataset.v;render();},
@@ -1663,13 +1551,11 @@ const ACT={
   if(S.teamMode==="join"){
    const tm=TEAMS.find(x=>x.id===S.teamPick);
    if(!tm){$("ap-err").textContent=t("need_team");return;}
-   S.teamFor=null;addApp(S.detail,"team",loc(tm),teamSkills(tm),tm.members.map(x=>x[L()]).concat([loc(me)]));
+   S.teamFor=null;addApp("team",loc(tm),teamSkills(tm),tm.members.map(x=>x[L()]).concat([loc(me)]));
   }else{
-   const name=$("tm-name").value.trim(),mates=$("tm-mates").value.split(/[,،]/).map(x=>x.trim()).filter(Boolean);
-   if(!name){$("ap-err").textContent=t("need_tname");return;}
-   if(!mates.length){$("ap-err").textContent=t("need_mates");return;}
-   if(!S.student.skills.length){$("ap-err").textContent=t("need_skill");return;}
-   S.teamFor=null;addApp(S.detail,"team",name,[...S.student.skills],[loc(me)].concat(mates));
+   const name=$("tm-name").value.trim()||(S.lang==="ar"?"فريق":"Team");
+   const mates=$("tm-mates").value.split(/[,،]/).map(x=>x.trim()).filter(Boolean);
+   S.teamFor=null;addApp("team",name,[...S.student.skills],[loc(me)].concat(mates));
   }
  },
  /* supervisor */
@@ -1681,27 +1567,25 @@ const ACT={
   const p=S.project;p.status=kind;p.feedback=fb;
   logit("r_sup","l_dec",p.title);
   if(kind==="published"){notify("org","n_pub","","check");notify("std","n_newpub","","spark");seedApplicants();S.reviewOpen=false;go("sup","apps");}
-  else{notify("org",kind==="returned"?"n_ret":"n_prj",fb,kind==="returned"?"undo":"x");S.apps=S.apps.filter(a=>a.pid!=="own");render();}
+  else{notify("org",kind==="returned"?"n_ret":"n_prj",fb,kind==="returned"?"undo":"x");S.apps=[];render();}
   toast(t("decided"));
  },
  assign:(el)=>{
-  const a=S.apps.find(x=>x.id===el.dataset.v); if(!a)return;
-  const pid=a.pid, pr=projById(pid), grp=appsFor(pid);
-  grp.forEach(x=>x.status=x.id===a.id?"selected":"not");
-  setProjStatus(pid,"assigned");
-  logit("r_sup","l_asg",pr.title);
-  if(pid==="own")notify("org","n_asg",loc(a),"users");
-  if(grp.some(isMine)){const won=grp.some(x=>isMine(x)&&x.status==="selected");notify("std",won?"n_sel":"n_notsel",": "+pr.title,won?"check":"info");}
-  S.progPid=pid;go("sup","progress");toast(t("assigned_ok")+grp.length);
+  const id=el.dataset.v;
+  S.apps.forEach(a=>a.status=a.id===id?"selected":"not");
+  S.project.status="assigned";
+  const w=S.apps.find(a=>a.id===id);
+  logit("r_sup","l_asg",S.project.title);
+  notify("org","n_asg",loc(w),"users");
+  if(S.apps.some(a=>a.id==="me"))notify("std",id==="me"?"n_sel":"n_notsel","",id==="me"?"check":"info");
+  go("sup","progress");toast(t("assigned_ok"));
  },
- progpick:(el)=>{S.progPid=el.dataset.v;render();},
  progress:()=>{
-  const pid=S.progPid, pct=Math.max(0,Math.min(100,Number($("g-pct").value)||0));
-  S.progress.unshift({pid,pct,work:$("g-work").value.trim()||(S.lang==="ar"?"تحديث دوري":"Routine update"),fb:$("g-fb").value.trim(),time:nowTime()});
-  setProjStatus(pid,"progress");
-  logit("r_sup","l_prog",pct+"%");
-  if(pid==="own")notify("org","n_prog",pct+"%","trend");
-  if(appsFor(pid).some(a=>isMine(a)&&a.status==="selected"))notify("std","n_prog",pct+"%","trend");
+  const pct=Math.max(0,Math.min(100,Number($("g-pct").value)||0));
+  S.progress.unshift({pct,work:$("g-work").value.trim()||(S.lang==="ar"?"تحديث دوري":"Routine update"),fb:$("g-fb").value.trim(),time:nowTime()});
+  S.project.status="progress";
+  logit("r_sup","l_prog",pct+"%");notify("org","n_prog",pct+"%","trend");
+  if(S.apps.some(a=>a.id==="me"&&a.status==="selected"))notify("std","n_prog",pct+"%","trend");
   render();toast(t("saved"));
  },
  /* admin */
@@ -1734,51 +1618,36 @@ const ACT={
   logit("r_adm","l_set","");render();toast(t("saved"));
  }
 };
-function addApp(pid,kind,teamName,skills,members){
- const pr=projById(pid),me=studentIdentity(),sk=skills||[...S.student.skills];
- S.apps.push({id:"a"+Date.now(),pid,sid:S.ids.std,kind,ar:kind==="team"?teamName:me.ar,en:kind==="team"?teamName:me.en,skills:sk,members:members||[],pct:matchPct(sk,pr.skills),msg:S.apMsg||"",date:today(),status:"submitted"});
- logit("r_std","l_app",pr.title);notify("sup","n_app",": "+pr.title,"inbox");S.apMsg="";render();toast(t("applied"));
+function addApp(kind,teamName,skills,members){
+ const need=S.project.analysis.skills,me=studentIdentity(),sk=skills||[...S.student.skills];
+ S.apps.push({id:"me",kind,ar:kind==="team"?teamName:me.ar,en:kind==="team"?teamName:me.en,skills:sk,members:members||[],team:kind==="team"&&!!skills&&skills.length!==S.student.skills.length,pct:matchPct(sk,need),status:"submitted"});
+ logit("r_std","l_app",S.project.title);notify("sup","n_app","","inbox");render();toast(t("applied"));
 }
 function seedApplicants(){
  const need=S.project.analysis.skills,a=["web","db","api"],b=["ui","data"];
- const f=S.users.find(u=>u.id==="u5");
- S.apps=S.apps.filter(x=>x.pid!=="own").concat([
-  {id:"s1",pid:"own",sid:"u5",kind:"individual",ar:f.ar,en:f.en,members:[],skills:a,pct:matchPct(a,need),date:today(),status:"submitted",msg:{ar:"لدي خبرة في بناء أنظمة الحجز.",en:"I have experience building booking systems."}},
-  {id:"s2",pid:"own",sid:"u6",kind:"team",ar:"فريق الابتكار",en:"Innovation Team",members:[["ريم الدوسري","Reem Al-Dosari"],["سلمان العجمي","Salman Al-Ajmi"],["نوف الحارثي","Nouf Al-Harthi"]],skills:b,pct:matchPct(b,need),date:today(),status:"submitted",msg:{ar:"نعمل معًا منذ مشروع المقرر ونفضّل الجانب التحليلي.",en:"We have worked together since a course project and favour the analytical side."}}]);
+ const f=S.users.find(u=>u.id==="u5")||{ar:"فيصل آل منصور",en:"Faisal Al Mansour"};
+ S.apps=[{id:"s1",kind:"individual",ar:f.ar,en:f.en,skills:a,pct:matchPct(a,need),status:"submitted"},
+  {id:"s2",kind:"team",ar:"فريق الابتكار",en:"Innovation Team",skills:b,pct:matchPct(b,need),status:"submitted"}];
  notify("sup","n_app","","inbox");
 }
 
 /* ---------------- events ---------------- */
 document.addEventListener("click",e=>{
  const el=e.target.closest("[data-act]");
- if((S.bell||S.umenu)&&!e.target.closest(".hwrap")){S.bell=false;S.umenu=false;if(!el){render();return;}}
+ if(S.bell&&!e.target.closest(".hwrap")){S.bell=false;if(!el){render();return;}}
  if(!el)return;
  const f=ACT[el.dataset.act]; if(f)f(el,e);
 });
 document.addEventListener("keydown",e=>{
- if(e.key==="Escape"&&(S.modal||S.bell||S.umenu||S.navOpen)){S.modal=null;S.bell=false;S.umenu=false;S.navOpen=false;render();return;}
+ if(e.key==="Escape"&&(S.modal||S.bell||S.navOpen)){S.modal=null;S.bell=false;S.navOpen=false;render();return;}
  const el=e.target.closest('[data-act][role="button"]');
  if(el&&(e.key==="Enter"||e.key===" ")){e.preventDefault();ACT[el.dataset.act](el,e);}
  if(e.target.id==="li-mail"&&e.key==="Enter")ACT.login();
  if(e.target.id==="gsearch"&&e.key==="Enter"){S.q=e.target.value;go("std","browse");}
 });
-function onFile(kind,f){
- if(f.size>10*1048576){const er=$(kind==="odoc"?"o-err":"p-err");if(er)er.textContent=t("file_big");return;}
- const size=fmtSize(f.size);
- if(kind==="odoc"){
-  const o=ME();o.ar=$("o-name").value.trim()||o.ar;o.en=o.ar;o.reg=$("o-reg").value.trim();o.mail=$("o-mail").value.trim();o.rep=$("o-rep").value.trim();o.repmail=$("o-repmail").value.trim();o.phone=$("o-phone").value.trim();o.pos=$("o-pos").value.trim();o.type=Number($("o-type").value);
-  o.doc=true;o.docName=f.name;o.docSize=size;render();
- }else{
-  S.pfileInfo={name:f.name,size};
-  const d=document.querySelector('[data-act="pfile"]');d.classList.add("set");
-  d.innerHTML=ic("file")+'<div><b style="display:block;font-weight:500;color:var(--ink)">'+esc(f.name)+'</b><span>'+esc(attTxt(S.pfileInfo))+'</span></div>';
- }
-}
 function onFilter(e){
  const el=e.target;
- if(el.matches("[data-file]")&&el.files&&el.files[0]){onFile(el.dataset.file,el.files[0]);return;}
  if(el.matches("[data-urole]")&&e.type==="change"){const u=S.users.find(x=>x.id===el.dataset.urole);u.role=el.value;logit("r_adm","l_role",loc(u));render();return;}
- if(el.matches("[data-slevel]")&&e.type==="change"){S.student.levels[el.dataset.slevel]=el.value;return;}
  if(!el.matches("[data-filter]"))return;
  if(el.id==="lgf"){S.lgFilter=el.value;render();return;}
  const pos=el.id==="q"?el.selectionStart:null;
@@ -1786,7 +1655,7 @@ function onFilter(e){
  render();
  if(pos!=null){const q=$("q");q.focus();q.setSelectionRange(pos,pos);}
 }
-document.addEventListener("input",e=>{if(e.target.id==="q")onFilter(e);if(e.target.id==="ap-msg")S.apMsg=e.target.value;});
+document.addEventListener("input",e=>{if(e.target.id==="q")onFilter(e);});
 document.addEventListener("change",e=>{if(e.target.id!=="q")onFilter(e);});
 window.addEventListener("resize",()=>{if(!S.user)drawBg();});
 
